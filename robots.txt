@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /dev/
+Sitemap: https://muscle-arena.github.io/sitemap.xml
