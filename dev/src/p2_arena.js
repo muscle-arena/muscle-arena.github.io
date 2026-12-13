@@ -38,107 +38,111 @@ const CUBES_T = repT(canvasTex(128, 128, (g) => { const C = ['#2f6fd8', '#e8303a
 
 beginStage('arena', AX);
 VOX = AX; RADAR = { r: A2R, fl: aFl };
-// ---------------- 体操の器具(実寸 × 1.25) ----------------
-const AM = 1.25, BLUE = 0x2f5fbf, MAT = 0x2a4aa8, MATS = 0xd8342c, STEEL = 0xc9cfd8, WHITE = 0xf2f3f5;
-function landingMat(x0, x1, z0, z1, y0, col = MAT) { BX(x0, x1, y0, y0 + 0.3, z0, z1, col); BX(x0, x1, y0 + 0.3, y0 + 0.32, z0, z1, 0x3b5ccc); VOL(x0, x1, z0, z1, y0, y0 + 0.32, 'mat'); }
-function chalkBowl(x, z, y0) { rodW([x, y0, z], [x, y0 + 1.0, z], 0.07, STEEL); cyl('gym', 0.42, 0.3, 0.3, x, y0 + 1.15, z, 0x9aa0aa, 14); cyl('gym', 0.36, 0.36, 0.04, x, y0 + 1.28, z, 0xf4f4f0, 14); VOL(x - 0.4, x + 0.4, z - 0.4, z + 0.4, y0, y0 + 1.3); }
-function guyWires(cx, cz, top, y0, spanX, spanZ) { for (const [dx, dz] of [[-spanX, -spanZ], [spanX, -spanZ], [-spanX, spanZ], [spanX, spanZ]]) { rodW([cx + Math.sign(dx) * 0.2, top, cz + Math.sign(dz) * 0.2], [cx + dx, y0 + 0.05, cz + dz], 0.025, 0x8a8f99); BX(cx + dx - 0.25, cx + dx + 0.25, y0, y0 + 0.06, cz + dz - 0.25, cz + dz + 0.25, 0x5a5f68); } }
-function scoreTower(x, z, y0, face) { BX(x - 0.5, x + 0.5, y0, y0 + 2.6, z - 0.25, z + 0.25, 0x10141f); quad('aScore', x, y0 + 2.0, z + face * 0.26, 0, face, 1.4, 0.7, null); VOL(x - 0.5, x + 0.5, z - 0.25, z + 0.25, y0, y0 + 2.6); }
-function judgeTable(x0, x1, z, y0, face) { BX(x0, x1, y0, y0 + 0.95, z - 0.5, z + 0.5, 0x10141f); BX(x0, x1, y0 + 0.95, y0 + 1.0, z - 0.55, z + 0.55, 0xf2f3f5); for (let x = x0 + 0.6; x < x1 - 0.3; x += 1.4) { BX(x - 0.35, x + 0.35, y0 + 1.0, y0 + 1.04, z - 0.25, z + 0.15, 0x2a2c31); BX(x - 0.35, x + 0.35, y0 + 1.04, y0 + 1.5, z - 0.3 * face, z - 0.27 * face, 0x111114); } VOL(x0, x1, z - 0.55, z + 0.55, y0, y0 + 1.0); radarAdd(x0, x1, z - 0.55, z + 0.55, y0); }
+// ---------------- 体操の器具(実物の約1.6倍。ジムのマシンと同じ大きさの感覚) ----------------
+const AM = 2.0, BLUE = 0x2f5fbf, MAT = 0x2a4aa8, MATS = 0xd8342c, STEEL = 0xc9cfd8, WHITE = 0xf2f3f5;
+const m = (v) => v * AM;
+function landingMat(x0, x1, z0, z1, y0, col = MAT) { BX(x0, x1, y0, y0 + 0.36, z0, z1, col); BX(x0, x1, y0 + 0.36, y0 + 0.38, z0, z1, 0x3b5ccc); BX(x0, x1, y0 + 0.1, y0 + 0.16, z0 - 0.01, z1 + 0.01, 0xd8342c); VOL(x0, x1, z0, z1, y0, y0 + 0.38, 'mat'); }
+function chalkBowl(x, z, y0) { rodW([x, y0, z], [x, y0 + 1.6, z], 0.1, STEEL); cyl('gym', 0.7, 0.5, 0.45, x, y0 + 1.8, z, 0x9aa0aa, 16); cyl('gym', 0.6, 0.6, 0.05, x, y0 + 2.0, z, 0xf4f4f0, 16); BX(x - 0.5, x + 0.5, y0, y0 + 0.1, z - 0.5, z + 0.5, 0x5a5f68); VOL(x - 0.6, x + 0.6, z - 0.6, z + 0.6, y0, y0 + 2.0); }
+function guyWires(cx, cz, top, y0, spanX, spanZ) { for (const [dx, dz] of [[-spanX, -spanZ], [spanX, -spanZ], [-spanX, spanZ], [spanX, spanZ]]) { rodW([cx + Math.sign(dx) * 0.3, top, cz + Math.sign(dz) * 0.3], [cx + dx, y0 + 0.05, cz + dz], 0.035, 0x8a8f99); BX(cx + dx - 0.35, cx + dx + 0.35, y0, y0 + 0.08, cz + dz - 0.35, cz + dz + 0.35, 0x5a5f68); } }
+// 各種目の得点盤(大きな画面)
+function scoreTower(x, z, y0, face, name) { BX(x - 1.6, x + 1.6, y0, y0 + 1.0, z - 0.4, z + 0.4, 0x10141f); BX(x - 0.15, x + 0.15, y0 + 1.0, y0 + 2.4, z - 0.15, z + 0.15, 0x2a2c31); BX(x - 2.0, x + 2.0, y0 + 2.4, y0 + 4.8, z - 0.25, z + 0.25, 0x10141f); quad('aScore', x, y0 + 3.6, z + face * 0.27, 0, face, 3.8, 2.2, null); quad('aScore', x, y0 + 3.6, z - face * 0.27, 0, -face, 3.8, 2.2, null); if (name) { aSign(name, 3.8, x, y0 + 5.1, z + face * 0.27, 0, face); aSign(name, 3.8, x, y0 + 5.1, z - face * 0.27, 0, -face); BX(x - 1.95, x + 1.95, y0 + 4.8, y0 + 5.45, z - 0.25, z + 0.25, 0x10141f); } VOL(x - 1.6, x + 1.6, z - 0.4, z + 0.4, y0, y0 + 4.8); radarAdd(x - 1.6, x + 1.6, z - 0.4, z + 0.4, y0); }
+// 審査員席(机・モニター・いす)
+function judgeTable(x0, x1, z, y0, face) {
+  BX(x0, x1, y0, y0 + 0.95, z - 0.5, z + 0.5, 0x10141f); BX(x0, x1, y0 + 0.95, y0 + 1.0, z - 0.55, z + 0.55, 0xf2f3f5); BX(x0, x1, y0 + 0.35, y0 + 0.55, z + face * 0.52, z + face * 0.56, 0xffd21f);
+  for (let x = x0 + 0.7; x < x1 - 0.3; x += 1.4) { BX(x - 0.35, x + 0.35, y0 + 1.0, y0 + 1.04, z - 0.25, z + 0.15, 0x2a2c31); BX(x - 0.35, x + 0.35, y0 + 1.04, y0 + 1.5, z - 0.3 * face, z - 0.27 * face, 0x111114); BX(x - 0.3, x + 0.3, y0 + 1.08, y0 + 1.46, z - 0.31 * face, z - 0.32 * face, 0x5fa8ff, 'glow'); chair(x, z - face * 1.1, y0, -face); }
+  VOL(x0, x1, z - 0.55, z + 0.55, y0, y0 + 1.0); radarAdd(x0, x1, z - 0.55, z + 0.55, y0);
+}
+function chair(x, z, y0, face) { BX(x - 0.3, x + 0.3, y0 + 0.65, y0 + 0.75, z - 0.3, z + 0.3, 0x2a2c31); BX(x - 0.3, x + 0.3, y0 + 0.75, y0 + 1.45, z - face * 0.3 - 0.04, z - face * 0.3 + 0.04, 0x2a2c31); for (const [dx, dz] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) BX(x + dx - 0.03, x + dx + 0.03, y0, y0 + 0.65, z + dz - 0.03, z + dz + 0.03, 0x8f959e); }
+// 競技者用のいす(1列)
+function athleteChairs(x0, z, y0, n, face) { for (let k = 0; k < n; k++) { const x = x0 + k * 1.0; BX(x - 0.4, x + 0.4, y0 + 0.65, y0 + 0.78, z - 0.38, z + 0.38, 0x2f6fd8); BX(x - 0.4, x + 0.4, y0 + 0.78, y0 + 1.6, z - face * 0.38 - 0.05, z - face * 0.38 + 0.05, 0x2f6fd8); BX(x - 0.35, x + 0.35, y0, y0 + 0.65, z - 0.3, z + 0.3, 0x5a5f68); } VOL(x0 - 0.45, x0 + (n - 1) + 0.45, z - 0.45, z + 0.45, y0, y0 + 0.8); }
+// 器具のまわりの一式:審査員席・得点盤・競技者のいす・炭酸マグネシウムの台
+function station(cx, zj, y0, face, name, opt = {}) { judgeTable(cx - 5, cx + 1, zj, y0, face); scoreTower(cx + 4.4, zj, y0, face, name); athleteChairs(cx - 9.5, zj, y0, 4, face); if (opt.chalk) chalkBowl(opt.chalk[0], opt.chalk[1], y0); }
 function aTrain(app, stat, x, z, y) { const t = { name: APP[app], app, stat, zx: x + AX, zz: z, zy: y, closed: 0, col: 0x9dffb0, r: 0.85, stage: 'arena' }; A_TRAINS.push(t); TRAINS.push(t); }
-// ゆか(12m四方+枠1m)
+// ゆか(12m四方+枠1m → 28単位)
 function floorEx(x0, z0, y0) {
-  const S = 14 * AM, A = 12 * AM, o = (S - A) / 2;
+  const S = m(14), A = m(12), o = (S - A) / 2;
   floorQuad('aFxc', x0, z0, x0 + S, z0 + S, y0 + 0.03, [0, 0, S / 3, S / 3]);
-  for (const [a, b, c, d] of [[x0 + o, z0 + o, x0 + S - o, z0 + o + 0.08], [x0 + o, z0 + S - o - 0.08, x0 + S - o, z0 + S - o], [x0 + o, z0 + o, x0 + o + 0.08, z0 + S - o], [x0 + S - o - 0.08, z0 + o, x0 + S - o, z0 + S - o]]) BX(a, c, y0 + 0.03, y0 + 0.05, b, d, WHITE);
-  for (const [a, b, c, d] of [[x0, z0, x0 + S, z0 + 0.3], [x0, z0 + S - 0.3, x0 + S, z0 + S], [x0, z0, x0 + 0.3, z0 + S], [x0 + S - 0.3, z0, x0 + S, z0 + S]]) BX(a, c, y0, y0 + 0.06, b, d, MATS);
-  aSign('FLOOR', 4, x0 + S / 2, y0 + 3.2, z0 - 0.4, 0, 1);
-  const c = (k) => [x0 + o + 1.2 + (k % 2) * (A - 2.4), z0 + o + 1.2 + Math.floor(k / 2) * (A - 2.4)];
-  for (let k = 0; k < 3; k++) { const [x, z] = c(k); aTrain('floor', 'speed', x, z, y0 + 0.05); }
+  for (const [a, b, c, d] of [[x0 + o, z0 + o, x0 + S - o, z0 + o + 0.12], [x0 + o, z0 + S - o - 0.12, x0 + S - o, z0 + S - o], [x0 + o, z0 + o, x0 + o + 0.12, z0 + S - o], [x0 + S - o - 0.12, z0 + o, x0 + S - o, z0 + S - o]]) BX(a, c, y0 + 0.03, y0 + 0.06, b, d, WHITE);
+  for (const [a, b, c, d] of [[x0, z0, x0 + S, z0 + 0.5], [x0, z0 + S - 0.5, x0 + S, z0 + S], [x0, z0, x0 + 0.5, z0 + S], [x0 + S - 0.5, z0, x0 + S, z0 + S]]) BX(a, c, y0, y0 + 0.08, b, d, MATS);
+  const c = (k) => [x0 + o + 2 + (k % 2) * (A - 4), z0 + o + 2 + Math.floor(k / 2) * (A - 4)];
+  for (let k = 0; k < 4; k++) { const [x, z] = c(k); aTrain('floor', 'speed', x, z, y0 + 0.06); }
   return { x0, x1: x0 + S, z0, z1: z0 + S };
 }
-// 跳馬:助走路25m → 踏み切り板 → 跳馬 → 着地マット(-z の向きに跳ぶ)
-function vault(x, zRun0, y0) {
-  const L = 25 * AM; floorQuad('aFxc', x - 0.6, zRun0 - L, x + 0.6, zRun0, y0 + 0.03, [0, 0, 1, L / 3]);
-  for (let z = zRun0 - L; z < zRun0; z += 2.5) BX(x - 0.6, x + 0.6, y0 + 0.03, y0 + 0.045, z, z + 0.05, WHITE);
-  const zb = zRun0 - L;   // 踏み切り板(助走路の終わり)
-  const g = new THREE.BoxGeometry(0.75, 0.25, 1.5); g.rotateX(0.14); g.translate(x, y0 + 0.17, zb - 0.75); bag('gym', colorize(g, 0xf2f3f5));
-  BX(x - 0.38, x + 0.38, y0, y0 + 0.08, zb - 1.5, zb, 0xd8342c);
-  const zt = zb - 2.6;    // 跳馬
-  rodW([x, y0, zt], [x, y0 + 1.35 * AM - 0.3, zt], 0.12, STEEL); BX(x - 0.9, x + 0.9, y0, y0 + 0.1, zt - 0.7, zt + 0.7, 0x5a5f68);
-  BX(x - 0.6, x + 0.6, y0 + 1.35 * AM - 0.35, y0 + 1.35 * AM, zt - 0.6, zt + 0.6, 0x1f3d8a); BX(x - 0.62, x + 0.62, y0 + 1.35 * AM - 0.37, y0 + 1.35 * AM - 0.3, zt - 0.62, zt + 0.62, 0xf2f3f5);
-  VOL(x - 0.6, x + 0.6, zt - 0.6, zt + 0.6, y0, y0 + 1.35 * AM);
-  landingMat(x - 1.5, x + 1.5, zt - 8.5, zt - 1.0, y0);
-  aSign('VAULT', 3.2, x, y0 + 3.4, zRun0 + 0.3, 0, 1);
-  aTrain('vault', 'speed', x, zRun0 - 2, y0 + 0.05); aTrain('vault', 'speed', x + 2.2, zRun0 - 6, y0);
-  A_LAUNCH.push({ kind: 'vault', x0: x - 0.75, x1: x + 0.75, z0: zb - 1.6, z1: zb, y: y0, app: 'vault' });
-  return zt;
+// 跳馬:助走路25m(50単位)は x 方向。-x に走って、踏み切り板 → 跳馬 → 着地マット
+function vaultX(xRun0, z, y0) {
+  const L = m(25), xb = xRun0 - L;
+  floorQuad('aFxc', xb, z - m(0.5), xRun0, z + m(0.5), y0 + 0.03, [0, 0, L / 3, 1]);
+  for (let x = xb; x < xRun0; x += 5) BX(x, x + 0.08, y0 + 0.03, y0 + 0.05, z - m(0.5), z + m(0.5), WHITE);
+  const g = new THREE.BoxGeometry(m(1.2), 0.4, m(0.6)); g.rotateZ(-0.14); g.translate(xb - m(0.6), y0 + 0.25, z); bag('gym', colorize(g, 0xf2f3f5)); BX(xb - m(1.2), xb, y0, y0 + 0.1, z - m(0.32), z + m(0.32), 0xd8342c);
+  const xt = xb - m(1.2) - m(1.0), H = m(1.35);
+  rodW([xt, y0, z], [xt, y0 + H - 0.5, z], 0.2, STEEL); BX(xt - 1.4, xt + 1.4, y0, y0 + 0.14, z - 1.1, z + 1.1, 0x5a5f68);
+  BX(xt - m(0.6), xt + m(0.6), y0 + H - 0.55, y0 + H, z - m(0.48), z + m(0.48), 0x1f3d8a); BX(xt - m(0.62), xt + m(0.62), y0 + H - 0.6, y0 + H - 0.5, z - m(0.5), z + m(0.5), 0xf2f3f5);
+  VOL(xt - m(0.6), xt + m(0.6), z - m(0.48), z + m(0.48), y0, y0 + H);
+  landingMat(xt - m(0.7) - m(6.5), xt - m(0.7), z - m(1.6), z + m(1.6), y0);
+  aTrain('vault', 'speed', xRun0 - 3, z, y0 + 0.05); aTrain('vault', 'speed', xRun0 - 9, z + 3.2, y0);
+  A_LAUNCH.push({ kind: 'vault', x0: xb - m(1.2), x1: xb + 0.3, z0: z - m(0.5), z1: z + m(0.5), y: y0 });
+  station(xt + 14, z + 4.6, y0, -1, 'VAULT', { chalk: [xRun0 - 6, z - 3.4] });
 }
-// 段違い平行棒(バーは x 方向。高い棒 2.5m・低い棒 1.7m)
+// 段違い平行棒(バーは x 方向。高い棒 2.5m・低い棒 1.7m・間 1.8m)
 function unevenBars(cx, cz, y0) {
-  const hi = cz - 0.9 * AM, lo = cz + 0.9 * AM, hw = 1.2 * AM;
-  for (const [z, h] of [[hi, 2.5 * AM], [lo, 1.7 * AM]]) { for (const s of [-1, 1]) { rodW([cx + s * hw, y0, z], [cx + s * hw, y0 + h, z], 0.07, STEEL); VOL(cx + s * hw - 0.15, cx + s * hw + 0.15, z - 0.15, z + 0.15, y0, y0 + h); } rodW([cx - hw, y0 + h, z], [cx + hw, y0 + h, z], 0.045, 0xd9b07a); }
-  BX(cx - hw - 0.3, cx + hw + 0.3, y0, y0 + 0.08, hi - 0.4, lo + 0.4, 0x5a5f68);
-  guyWires(cx, cz, y0 + 2.5 * AM, y0, hw + 2.2, 3.4);
-  landingMat(cx - 3, cx + 3, hi - 4.2, hi - 0.3, y0); landingMat(cx - 3, cx + 3, lo + 0.3, lo + 4.2, y0);
-  aSign('UNEVEN BARS', 4, cx, y0 + 4.6, lo + 4.4, 0, 1);
-  aTrain('ubars', 'range', cx - 2, lo + 2.2, y0 + 0.32); aTrain('ubars', 'range', cx + 2, hi - 2.2, y0 + 0.32);
-  A_LAUNCH.push({ kind: 'bar', x0: cx - hw, x1: cx + hw, z0: hi - 0.7, z1: hi + 0.7, y: y0 + 0.32, app: 'ubars' });
+  const hi = cz - m(0.9), lo = cz + m(0.9), hw = m(1.2);
+  for (const [z, h] of [[hi, m(2.5)], [lo, m(1.7)]]) { for (const s of [-1, 1]) { rodW([cx + s * hw, y0, z], [cx + s * hw, y0 + h, z], 0.11, STEEL); BX(cx + s * hw - 0.5, cx + s * hw + 0.5, y0, y0 + 0.1, z - 0.5, z + 0.5, 0x5a5f68); VOL(cx + s * hw - 0.2, cx + s * hw + 0.2, z - 0.2, z + 0.2, y0, y0 + h); } rodW([cx - hw, y0 + h, z], [cx + hw, y0 + h, z], 0.07, 0xd9b07a); }
+  guyWires(cx, cz, y0 + m(2.5), y0, hw + 4, 6.5);
+  landingMat(cx - 6, cx + 6, hi - 7, hi - 0.5, y0); landingMat(cx - 6, cx + 6, lo + 0.5, lo + 6.5, y0); landingMat(cx - 6, cx + 6, hi + 0.4, lo - 0.4, y0);
+  aTrain('ubars', 'range', cx - 3.5, lo + 3.2, y0 + 0.38); aTrain('ubars', 'range', cx + 3.5, hi - 3.5, y0 + 0.38);
+  A_LAUNCH.push({ kind: 'bar', x0: cx - hw, x1: cx + hw, z0: hi - 1.0, z1: hi + 1.0, y: y0 + 0.38, app: 'ubars' });
 }
 // 平均台(5m・高さ1.25m)
 function beam(cx, cz, y0) {
-  const hl = 2.5 * AM, h = 1.25 * AM;
-  for (const s of [-1, 1]) { rodW([cx + s * (hl - 0.5), y0, cz], [cx + s * (hl - 0.5), y0 + h - 0.15, cz], 0.08, STEEL); BX(cx + s * (hl - 0.5) - 0.5, cx + s * (hl - 0.5) + 0.5, y0, y0 + 0.08, cz - 0.6, cz + 0.6, 0x5a5f68); }
-  BX(cx - hl, cx + hl, y0 + h - 0.2, y0 + h, cz - 0.07, cz + 0.07, 0xd9c7a8);
-  VOL(cx - hl, cx + hl, cz - 0.1, cz + 0.1, y0, y0 + h); radarAdd(cx - hl, cx + hl, cz - 0.1, cz + 0.1, y0);
-  landingMat(cx - hl - 3.2, cx - hl - 0.2, cz - 1.5, cz + 1.5, y0); landingMat(cx + hl + 0.2, cx + hl + 3.2, cz - 1.5, cz + 1.5, y0);
-  aSign('BALANCE BEAM', 4, cx, y0 + 3.6, cz + 2.4, 0, 1);
-  aTrain('beam', 'def', cx - 1.6, cz + 1.4, y0); aTrain('beam', 'def', cx + 1.6, cz - 1.4, y0);
+  const hl = m(2.5), h = m(1.25);
+  for (const s of [-1, 1]) { rodW([cx + s * (hl - 1), y0, cz], [cx + s * (hl - 1), y0 + h - 0.25, cz], 0.13, STEEL); BX(cx + s * (hl - 1) - 0.8, cx + s * (hl - 1) + 0.8, y0, y0 + 0.12, cz - 1.0, cz + 1.0, 0x5a5f68); }
+  BX(cx - hl, cx + hl, y0 + h - 0.3, y0 + h, cz - m(0.05), cz + m(0.05), 0xd9c7a8);
+  VOL(cx - hl, cx + hl, cz - 0.15, cz + 0.15, y0, y0 + h); radarAdd(cx - hl, cx + hl, cz - 0.15, cz + 0.15, y0);
+  landingMat(cx - hl - 6, cx - hl - 0.3, cz - 3, cz + 3, y0); landingMat(cx + hl + 0.3, cx + hl + 6, cz - 3, cz + 3, y0);
+  landingMat(cx - hl, cx + hl, cz - 3.5, cz - 1.2, y0); landingMat(cx - hl, cx + hl, cz + 1.2, cz + 3.5, y0);
+  aTrain('beam', 'def', cx - 3, cz + 2.4, y0 + 0.38); aTrain('beam', 'def', cx + 3, cz - 2.4, y0 + 0.38);
 }
-// あん馬
+// あん馬(1.6m・高さ1.15m)
 function pommel(cx, cz, y0) {
-  const hl = 0.8 * AM, h = 1.15 * AM;
-  for (const s of [-1, 1]) { rodW([cx + s * 0.6, y0, cz], [cx + s * 0.6, y0 + h - 0.3, cz], 0.08, STEEL); BX(cx + s * 0.6 - 0.5, cx + s * 0.6 + 0.5, y0, y0 + 0.08, cz - 0.6, cz + 0.6, 0x5a5f68); }
-  const g = new THREE.CylinderGeometry(0.22, 0.22, hl * 2, 14); g.rotateZ(Math.PI / 2); g.translate(cx, y0 + h - 0.22, cz); bag('gym', colorize(g, 0x3a2a1c));
-  for (const s of [-1, 1]) { rodW([cx + s * 0.28 - 0.1, y0 + h, cz - 0.12], [cx + s * 0.28 - 0.1, y0 + h + 0.15, cz - 0.12], 0.03, 0xd9b07a); rodW([cx + s * 0.28 + 0.1, y0 + h, cz - 0.12], [cx + s * 0.28 + 0.1, y0 + h + 0.15, cz - 0.12], 0.03, 0xd9b07a); rodW([cx + s * 0.28 - 0.1, y0 + h + 0.15, cz - 0.12], [cx + s * 0.28 + 0.1, y0 + h + 0.15, cz - 0.12], 0.03, 0xd9b07a); }
-  VOL(cx - hl, cx + hl, cz - 0.25, cz + 0.25, y0, y0 + h); radarAdd(cx - hl, cx + hl, cz - 0.25, cz + 0.25, y0);
-  landingMat(cx - 3, cx + 3, cz - 3.2, cz - 0.4, y0); landingMat(cx - 3, cx + 3, cz + 0.4, cz + 3.2, y0);
-  aSign('POMMEL HORSE', 4, cx, y0 + 3.2, cz + 3.4, 0, 1);
-  aTrain('pommel', 'power', cx - 1.8, cz + 1.8, y0 + 0.32); aTrain('pommel', 'power', cx + 1.8, cz - 1.8, y0 + 0.32);
+  const hl = m(0.8), h = m(1.15);
+  for (const s of [-1, 1]) { rodW([cx + s * 1.0, y0, cz], [cx + s * 1.0, y0 + h - 0.5, cz], 0.13, STEEL); BX(cx + s * 1.0 - 0.8, cx + s * 1.0 + 0.8, y0, y0 + 0.12, cz - 1.0, cz + 1.0, 0x5a5f68); }
+  const g = new THREE.CylinderGeometry(m(0.18), m(0.18), hl * 2, 16); g.rotateZ(Math.PI / 2); g.translate(cx, y0 + h - m(0.18), cz); bag('gym', colorize(g, 0x3a2a1c));
+  for (const s of [-1, 1]) { const x = cx + s * m(0.23); for (const d of [-0.18, 0.18]) rodW([x + d, y0 + h - 0.05, cz], [x + d, y0 + h + 0.3, cz], 0.05, 0xd9b07a); rodW([x - 0.18, y0 + h + 0.3, cz], [x + 0.18, y0 + h + 0.3, cz], 0.05, 0xd9b07a); }
+  VOL(cx - hl, cx + hl, cz - 0.4, cz + 0.4, y0, y0 + h); radarAdd(cx - hl, cx + hl, cz - 0.4, cz + 0.4, y0);
+  landingMat(cx - 5.5, cx + 5.5, cz - 5, cz - 0.5, y0); landingMat(cx - 5.5, cx + 5.5, cz + 0.5, cz + 5, y0);
+  aTrain('pommel', 'power', cx - 3.2, cz + 2.8, y0 + 0.38); aTrain('pommel', 'power', cx + 3.2, cz - 2.8, y0 + 0.38);
 }
-// つり輪(枠の高さ5.75m、輪は床から2.8m)
+// つり輪(枠の高さ5.75m、輪は2.8m)
 function rings(cx, cz, y0) {
-  const H = 5.75 * AM, hw = 2.4;
-  for (const s of [-1, 1]) { rodW([cx + s * hw, y0, cz - 1.6], [cx + s * 1.2, y0 + H, cz], 0.09, STEEL); rodW([cx + s * hw, y0, cz + 1.6], [cx + s * 1.2, y0 + H, cz], 0.09, STEEL); VOL(cx + s * hw - 0.2, cx + s * hw + 0.2, cz - 1.8, cz - 1.4, y0, y0 + 2); VOL(cx + s * hw - 0.2, cx + s * hw + 0.2, cz + 1.4, cz + 1.8, y0, y0 + 2); }
-  rodW([cx - 1.4, y0 + H, cz], [cx + 1.4, y0 + H, cz], 0.1, STEEL);
-  for (const s of [-1, 1]) { const x = cx + s * 0.31; rodW([x, y0 + H, cz], [x, y0 + 2.8 * AM + 0.15, cz], 0.015, 0x2a2c31); const t = new THREE.TorusGeometry(0.15, 0.025, 6, 16); t.translate(x, y0 + 2.8 * AM, cz); bag('gym', colorize(t, 0xd9b07a)); }
-  guyWires(cx, cz, y0 + H, y0, 4.2, 3.0);
-  landingMat(cx - 2.6, cx + 2.6, cz - 2.6, cz + 2.6, y0);
-  aSign('RINGS', 3, cx, y0 + 4.0, cz + 3.4, 0, 1);
-  aTrain('rings', 'power', cx - 1.4, cz + 1.4, y0 + 0.32); aTrain('rings', 'power', cx + 1.4, cz - 1.4, y0 + 0.32);
-  A_LAUNCH.push({ kind: 'rings', x0: cx - 1.0, x1: cx + 1.0, z0: cz - 1.0, z1: cz + 1.0, y: y0 + 0.32, app: 'rings', need: 3 });
+  const H = m(5.75), hw = m(2.2), dz = m(1.4);
+  for (const s of [-1, 1]) { for (const t of [-1, 1]) { rodW([cx + s * hw, y0, cz + t * dz], [cx + s * 1.6, y0 + H, cz], 0.15, STEEL); BX(cx + s * hw - 0.5, cx + s * hw + 0.5, y0, y0 + 0.1, cz + t * dz - 0.5, cz + t * dz + 0.5, 0x5a5f68); VOL(cx + s * hw - 0.3, cx + s * hw + 0.3, cz + t * dz - 0.3, cz + t * dz + 0.3, y0, y0 + 3); } }
+  rodW([cx - 1.8, y0 + H, cz], [cx + 1.8, y0 + H, cz], 0.16, STEEL);
+  for (const s of [-1, 1]) { const x = cx + s * m(0.25); rodW([x, y0 + H, cz], [x, y0 + m(2.8) + 0.3, cz], 0.025, 0x2a2c31); const t = new THREE.TorusGeometry(m(0.09), 0.05, 6, 18); t.translate(x, y0 + m(2.8), cz); bag('gym', colorize(t, 0xd9b07a)); }
+  guyWires(cx, cz, y0 + H, y0, 8.5, 6);
+  landingMat(cx - 5, cx + 5, cz - 4.5, cz + 4.5, y0);
+  aTrain('rings', 'power', cx - 2.6, cz + 2.4, y0 + 0.38); aTrain('rings', 'power', cx + 2.6, cz - 2.4, y0 + 0.38);
+  A_LAUNCH.push({ kind: 'rings', x0: cx - 1.6, x1: cx + 1.6, z0: cz - 1.6, z1: cz + 1.6, y: y0 + 0.38, app: 'rings', need: 3 });
 }
-// 平行棒(3.5m・高さ2m)
+// 平行棒(3.5m・高さ2m・幅0.5m)
 function pbars(cx, cz, y0) {
-  const hl = 1.75 * AM, h = 2.0 * AM;
-  for (const z of [cz - 0.3, cz + 0.3]) { for (const s of [-1, 1]) { rodW([cx + s * (hl - 0.6), y0 + 0.3, z], [cx + s * (hl - 0.6), y0 + h, z], 0.05, STEEL); } rodW([cx - hl, y0 + h, z], [cx + hl, y0 + h, z], 0.05, 0xd9b07a); }
-  BX(cx - hl + 0.2, cx + hl - 0.2, y0, y0 + 0.3, cz - 0.7, cz + 0.7, 0x5a5f68); VOL(cx - hl + 0.2, cx + hl - 0.2, cz - 0.7, cz + 0.7, y0, y0 + 0.3);
-  for (const s of [-1, 1]) VOL(cx + s * (hl - 0.6) - 0.1, cx + s * (hl - 0.6) + 0.1, cz - 0.4, cz + 0.4, y0, y0 + h);
-  landingMat(cx - hl - 3, cx - hl - 0.1, cz - 1.6, cz + 1.6, y0); landingMat(cx + hl + 0.1, cx + hl + 3, cz - 1.6, cz + 1.6, y0);
-  aSign('PARALLEL BARS', 4, cx, y0 + 3.8, cz + 2.4, 0, 1);
-  aTrain('pbars', 'regen', cx - 1.4, cz + 1.6, y0); aTrain('pbars', 'regen', cx + 1.4, cz - 1.6, y0);
-  A_LAUNCH.push({ kind: 'hop', x0: cx - hl, x1: cx + hl, z0: cz - 0.6, z1: cz + 0.6, y: y0 + 0.3, app: 'pbars' });
+  const hl = m(1.75), h = m(2.0), w = m(0.25);
+  for (const z of [cz - w, cz + w]) { for (const s of [-1, 1]) rodW([cx + s * (hl - 1.2), y0 + 0.5, z], [cx + s * (hl - 1.2), y0 + h, z], 0.08, STEEL); rodW([cx - hl, y0 + h, z], [cx + hl, y0 + h, z], 0.08, 0xd9b07a); }
+  BX(cx - hl + 0.4, cx + hl - 0.4, y0, y0 + 0.5, cz - 1.2, cz + 1.2, 0x5a5f68); VOL(cx - hl + 0.4, cx + hl - 0.4, cz - 1.2, cz + 1.2, y0, y0 + 0.5);
+  for (const s of [-1, 1]) VOL(cx + s * (hl - 1.2) - 0.15, cx + s * (hl - 1.2) + 0.15, cz - 0.7, cz + 0.7, y0, y0 + h);
+  landingMat(cx - hl - 5.5, cx - hl - 0.2, cz - 3, cz + 3, y0); landingMat(cx + hl + 0.2, cx + hl + 5.5, cz - 3, cz + 3, y0);
+  landingMat(cx - hl, cx + hl, cz - 4, cz - 1.4, y0); landingMat(cx - hl, cx + hl, cz + 1.4, cz + 4, y0);
+  aTrain('pbars', 'regen', cx - 2.6, cz + 2.6, y0 + 0.38); aTrain('pbars', 'regen', cx + 2.6, cz - 2.6, y0 + 0.38);
+  A_LAUNCH.push({ kind: 'hop', x0: cx - hl, x1: cx + hl, z0: cz - 1.0, z1: cz + 1.0, y: y0 + 0.5, app: 'pbars' });
 }
 // 鉄棒(高さ2.8m・2.4m。棒は z 方向)
 function hbar(cx, cz, y0) {
-  const H = 2.8 * AM, hl = 1.2 * AM;
-  for (const s of [-1, 1]) { rodW([cx, y0, cz + s * hl], [cx, y0 + H, cz + s * hl], 0.07, STEEL); VOL(cx - 0.15, cx + 0.15, cz + s * hl - 0.15, cz + s * hl + 0.15, y0, y0 + H); }
-  rodW([cx, y0 + H, cz - hl], [cx, y0 + H, cz + hl], 0.035, 0xe0e4ea);
-  guyWires(cx, cz, y0 + H, y0, 3.6, hl + 2.0);
-  landingMat(cx - 6, cx - 0.4, cz - 3, cz + 3, y0); landingMat(cx + 0.4, cx + 6, cz - 3, cz + 3, y0);
-  aSign('HORIZONTAL BAR', 4.4, cx, y0 + 4.8, cz + hl + 2.6, 0, 1);
-  aTrain('hbar', 'range', cx - 2.2, cz + 2, y0 + 0.32); aTrain('hbar', 'range', cx + 2.2, cz - 2, y0 + 0.32);
-  A_LAUNCH.push({ kind: 'bar', x0: cx - 0.7, x1: cx + 0.7, z0: cz - hl, z1: cz + hl, y: y0 + 0.32, app: 'hbar' });
+  const H = m(2.8), hl = m(1.2);
+  for (const s of [-1, 1]) { rodW([cx, y0, cz + s * hl], [cx, y0 + H, cz + s * hl], 0.11, STEEL); BX(cx - 0.5, cx + 0.5, y0, y0 + 0.1, cz + s * hl - 0.5, cz + s * hl + 0.5, 0x5a5f68); VOL(cx - 0.2, cx + 0.2, cz + s * hl - 0.2, cz + s * hl + 0.2, y0, y0 + H); }
+  rodW([cx, y0 + H, cz - hl], [cx, y0 + H, cz + hl], 0.055, 0xe0e4ea);
+  guyWires(cx, cz, y0 + H, y0, 7, hl + 3.5);
+  landingMat(cx - 9, cx - 0.5, cz - 4.5, cz + 4.5, y0); landingMat(cx + 0.5, cx + 9, cz - 4.5, cz + 4.5, y0);
+  aTrain('hbar', 'range', cx - 3.5, cz + 3, y0 + 0.38); aTrain('hbar', 'range', cx + 3.5, cz - 3, y0 + 0.38);
+  A_LAUNCH.push({ kind: 'bar', x0: cx - 1.0, x1: cx + 1.0, z0: cz - hl, z1: cz + hl, y: y0 + 0.38, app: 'hbar' });
 }
 function springboard(x, z, y0, dirZ) { const g = new THREE.BoxGeometry(0.75, 0.25, 1.5); g.rotateX(-0.14 * dirZ); g.translate(x, y0 + 0.17, z); bag('gym', colorize(g, 0xf2f3f5)); BX(x - 0.38, x + 0.38, y0, y0 + 0.08, z - 0.75, z + 0.75, 0xd8342c); A_LAUNCH.push({ kind: 'spring', x0: x - 0.6, x1: x + 0.6, z0: z - 0.8, z1: z + 0.8, y: y0, dz: dirZ }); }
 function seatRow(x0, x1, z0, z1, y, alongX, cols) {   // 座席の列(背もたれつき)
@@ -276,34 +280,30 @@ function seatRow(x0, x1, z0, z1, y, alongX, cols) {   // 座席の列(背もた�
   aSign('GYMNASTICS ARENA', 12, 77, 13, 91.6, 0, -1);
 
   // ----- メインアリーナ:演技台(ポディウム)と8種目 -----
-  const P = { x0: 32, x1: 122, z0: 17.5, z1: 60 }, PY = A_PH;
+  const P = { x0: 27, x1: 127, z0: 17.5, z1: 62.5 }, PY = A_PH;
   VOL(P.x0, P.x1, P.z0, P.z1, 0, PY, 'podium'); BX(P.x0, P.x1, 0, PY - 0.02, P.z0, P.z1, 0x1f2f5a); floorT('aPodium', P.x0, P.z0, P.x1, P.z1, PY, 3);
   BX(P.x0 - 0.05, P.x1 + 0.05, PY - 0.25, PY - 0.15, P.z0 - 0.05, P.z1 + 0.05, 0xffd21f, 'glow');
   // 演技台のまわりの段(どこからでも2段で上がれる)
-  for (const [x0, x1, z0, z1] of [[P.x0 - 0.9, P.x1 + 0.9, P.z0 - 0.9, P.z0], [P.x0 - 0.9, P.x1 + 0.9, P.z1, P.z1 + 0.9], [P.x0 - 0.9, P.x0, P.z0, P.z1], [P.x1, P.x1 + 0.9, P.z0, P.z1]]) { VOL(x0, x1, z0, z1, 0, PY / 2, 'step'); BX(x0, x1, 0, PY / 2, z0, z1, 0x2a3a66); }
+  for (let [x0, x1, z0, z1] of [[P.x0 - 0.9, P.x1 + 0.9, P.z0 - 0.9, P.z0], [P.x0 - 0.9, P.x1 + 0.9, P.z1, P.z1 + 0.9], [P.x0 - 0.9, P.x0, P.z0, P.z1], [P.x1, P.x1 + 0.9, P.z0, P.z1]]) { if (z0 < AF.z0) z0 = AF.z0 + 0.2; VOL(x0, x1, z0, z1, 0, PY / 2, 'step'); BX(x0, x1, 0, PY / 2, z0, z1, 0x2a3a66); }
   radarAdd(P.x0, P.x1, P.z0, P.z0 + 0.3, 0); radarAdd(P.x0, P.x1, P.z1 - 0.3, P.z1, 0); radarAdd(P.x0, P.x0 + 0.3, P.z0, P.z1, 0); radarAdd(P.x1 - 0.3, P.x1, P.z0, P.z1, 0);
-  // 上り下りのスロープ(演技台は高さ0.8m)
-  const ramps = [[48, 52, P.z1, P.z1 + 3.5, 'z+'], [75, 79, P.z1, P.z1 + 3.5, 'z+'], [102, 106, P.z1, P.z1 + 3.5, 'z+'], [P.x0 - 3.5, P.x0, 40, 44, 'x-'], [P.x1, P.x1 + 3.5, 40, 44, 'x+']];
-  for (const [x0, x1, z0, z1, d] of ramps) {
-    const top = d === 'z+' ? (x, z) => PY * clamp((z1 - z) / (z1 - z0), 0, 1) : d === 'z-' ? (x, z) => PY * clamp((z - z0) / (z1 - z0), 0, 1) : d === 'x-' ? (x, z) => PY * clamp((x - x0) / (x1 - x0), 0, 1) : (x, z) => PY * clamp((x1 - x) / (x1 - x0), 0, 1);
-    addVol(x0, x1, z0, z1, top, 0, 'stair');
-    const n = 5; for (let i = 0; i < n; i++) { const h = PY * (i + 1) / n, a = i / n, b = (i + 1) / n; if (d === 'z+') BX(x0, x1, 0, h, z1 - (z1 - z0) * b, z1 - (z1 - z0) * a, 0x2a3a66); else if (d === 'z-') BX(x0, x1, 0, h, z0 + (z1 - z0) * a, z0 + (z1 - z0) * b, 0x2a3a66); else if (d === 'x-') BX(x0 + (x1 - x0) * a, x0 + (x1 - x0) * b, 0, h, z0, z1, 0x2a3a66); else BX(x1 - (x1 - x0) * b, x1 - (x1 - x0) * a, 0, h, z0, z1, 0x2a3a66); }
-  }
-  floorEx(36, 23, PY);
-  vault(62, 60, PY);
-  unevenBars(84, 30.5, PY); beam(102, 30.5, PY); pommel(44, 52, PY); rings(78, 51, PY); pbars(96, 51, PY); hbar(114, 44, PY);
-  for (const [x, z] of [[55.5, 30], [64.5, 57.5], [84, 35.2], [102, 33.4], [47, 55.6], [81.6, 54.8], [99.6, 54], [117.5, 48]]) chalkBowl(x, z, PY);
-  // 審判席(演技台の下)と得点の表示
-  judgeTable(36, 46, P.z1 + 2.2, 0, -1); judgeTable(56, 72, P.z1 + 2.2, 0, -1); judgeTable(82, 98, P.z1 + 2.2, 0, -1); judgeTable(109, 120, P.z1 + 2.2, 0, -1);
-  for (const [x, z, f] of [[42, P.z0 + 0.6, 1], [70, P.z0 + 0.6, 1], [92, P.z1 - 0.6, -1], [110, P.z0 + 0.6, 1], [52, P.z1 - 0.6, -1], [120, 52, -1]]) scoreTower(x, z, PY, f);
+  // 北の端:跳馬(横向き。東から西へ走る)
+  vaultX(104, 20.6, PY);
+  // 西:ゆか / 東:2列×3の器具
+  floorEx(29, 27.5, PY); station(43, 58.6, PY, -1, 'FLOOR', { chalk: [27.9, 60.6] });
+  pommel(71, 33, PY); station(71, 40.6, PY, -1, 'POMMEL HORSE', { chalk: [79.5, 30] });
+  rings(93, 33, PY); station(93, 40.6, PY, -1, 'RINGS', { chalk: [101.5, 30] });
+  pbars(115, 33, PY); station(115, 40.6, PY, -1, 'PARALLEL BARS', { chalk: [124.5, 29] });
+  unevenBars(71, 51.5, PY); station(71, 60.8, PY, -1, 'UNEVEN BARS', { chalk: [79.5, 46] });
+  beam(93, 51.5, PY); station(93, 60.8, PY, -1, 'BALANCE BEAM', { chalk: [101.5, 46] });
+  hbar(115, 51.5, PY); station(115, 60.8, PY, -1, 'HORIZONTAL BAR', { chalk: [125.2, 46] });
   // 移動式の観客席(南側。前が低い段々。下はくぐれない)
   for (let r = 0; r < 4; r++) { const z0 = 64 + r * 1.1, y = 0.6 * (r + 1); BX(34, 72, 0, y, z0, z0 + 1.1, r % 2 ? 0x2a2c31 : 0x34363b); BX(82, 120, 0, y, z0, z0 + 1.1, r % 2 ? 0x2a2c31 : 0x34363b); seatRow(34, 72, z0, z0 + 1.1, y, true, [0x2f6fd8, 0x24509f]); seatRow(82, 120, z0, z0 + 1.1, y, true, [0x2f6fd8, 0x24509f]); }
   addVol(34, 72, 64, 68.4, (x, z) => 0.6 * clamp(Math.ceil((z - 64) / 1.1), 1, 4), 0, 'seat'); addVol(82, 120, 64, 68.4, (x, z) => 0.6 * clamp(Math.ceil((z - 64) / 1.1), 1, 4), 0, 'seat');
   radarAdd(34, 72, 64, 68.4, 0); radarAdd(82, 120, 64, 68.4, 0);
   // 観客席へ跳べる練習用の踏み切り板(北側)
-  springboard(28, 19.5, 0, -1); springboard(126, 19.5, 0, -1);
+  springboard(31, 23.5, A_PH, -1); springboard(123, 23.5, A_PH, -1);
   // テレビカメラの台
-  for (const [x, z] of [[28, 63], [126, 63]]) { BX(x - 1, x + 1, 0, 1.6, z - 1, z + 1, 0x2a2c31); BX(x - 0.4, x + 0.4, 1.6, 2.2, z - 0.6, z + 0.2, 0x111114); VOL(x - 1, x + 1, z - 1, z + 1, 0, 1.6); }
+  for (const [x, z] of [[26.2, 66.5], [127.8, 66.5]]) { BX(x - 1, x + 1, 0, 1.6, z - 1, z + 1, 0x2a2c31); BX(x - 0.4, x + 0.4, 1.6, 2.2, z - 0.6, z + 0.2, 0x111114); VOL(x - 1, x + 1, z - 1, z + 1, 0, 1.6); }
   // 天井:真ん中の大きな得点画面・照明・旗・キャットウォーク
   { const cx = 77, cz = 42.25, y = 15.5; BX(cx - 4, cx + 4, y, y + 4, cz - 4, cz + 4, 0x10141f); for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) quad('aScore', cx + nx * 4.02, y + 2, cz + nz * 4.02, nx, nz, 7.4, 3.6, null); for (const s of [-1, 1]) for (const t of [-1, 1]) BX(cx + s * 3 - 0.03, cx + s * 3 + 0.03, y + 4, A_H, cz + t * 3 - 0.03, cz + t * 3 + 0.03, 0x0a0a0a); }
   for (let x = AF.x0 + 6; x < AF.x1; x += 10) for (let z = AF.z0 + 6; z < AF.z1; z += 10) { BX(x - 0.5, x + 0.5, 21.6, 22, z - 0.5, z + 0.5, 0x111114); BX(x - 0.4, x + 0.4, 21.55, 21.6, z - 0.4, z + 0.4, 0xfff6e0, 'glow'); }
@@ -499,7 +499,7 @@ function arenaOnFighter(f, dt) {
     if (lx < L.x0 || lx > L.x1 || f.pos.z < L.z0 || f.pos.z > L.z1 || Math.abs(f.pos.y - L.y) > 0.7) continue;
     const fw = { x: Math.sin(f.yaw), z: Math.cos(f.yaw) }, sp = Math.hypot(f.vel.x, f.vel.z);
     if (L.kind === 'spring') { if (sp < 2) return; launchFighter(f, 20.5, 0, L.dz * 9.5, '踏み切り板!'); return; }
-    if (L.kind === 'vault') { if (sp < 2) return; if (sk.vault >= 1) launchFighter(f, 20, 0, -14, '跳馬から観客席へ!'); else launchFighter(f, 9, 0, -8, ''); return; }
+    if (L.kind === 'vault') { if (sp < 2) return; if (sk.vault >= 1) launchFighter(f, 24, -22, 0, '跳馬から観客席へ!'); else launchFighter(f, 13, -9, 0, ''); return; }
     if (L.kind === 'tramp') { launchFighter(f, sk.tramp >= 1 ? 25 : 20, f.vel.x, f.vel.z, ''); return; }
     if (L.kind === 'rope') { launchFighter(f, 23.5, 0, -2.6, 'ロープを登ってギャラリーへ!'); return; }
     if (L.kind === 'bar' && sk[L.app] >= 1 && sp > 1) { launchFighter(f, 15.5, fw.x * 16, fw.z * 16, L.app === 'hbar' ? '大車輪!' : '振り出し!'); return; }
@@ -520,7 +520,7 @@ function arenaOnTrain(f, t) {
 }
 function arenaSpeedMul(f) {
   const lx = f.pos.x - AX;
-  if (f.pos.y > 0.8 && f.pos.y < 1.3 && lx > 36 && lx < 53.5 && f.pos.z > 23 && f.pos.z < 40.5) return (f.skill && f.skill.floor) ? 1.6 : 1.25;
+  if (f.pos.y > 0.8 && f.pos.y < 1.3 && lx > 29 && lx < 57 && f.pos.z > 27.5 && f.pos.z < 55.5) return (f.skill && f.skill.floor) ? 1.6 : 1.25;
   if (f.pos.y < 0.3 && lx > 154 && lx < 184 && f.pos.z > 62.5 && f.pos.z < 64.5) return 1.5;
   return 1;
 }
@@ -529,7 +529,7 @@ const ARENA_STAGE = {
   bound: { x0: AX - 1, x1: AX + 187, z0: -5, z1: 93 },
   spawns: A_SPAWNS,
   events: ['happy', 'champ', 'king', 'full', 'night', 'protein', 'pump'],
-  tequila: { x: AX + 77, z: 42, y: A_PH },
+  tequila: { x: AX + 82, z: 42, y: A_PH },
   items: () => ['highball', 'highball', 'highball', 'champagne', 'champagne', 'champagne', 'tequila', 'tequila', 'tequila', 'rocket', 'rocket', 'rocket', 'ukon', 'ukon', 'water', 'water', 'water', 'highball', 'tequila', 'water', 'champagne', 'rocket'].map((t) => [arenaPoint(), t]),
   roadPoint: () => arenaPoint(),
   lobbyPoint: () => arenaPoint('lobby'),
