@@ -124,6 +124,7 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
 .members div.cpu{opacity:.5}
 .status{min-height:18px;margin-top:8px;font-size:13px;font-weight:800;color:#ffb3d1;line-height:1.5}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:20;padding:8px 16px;border-radius:20px;background:rgba(0,0,0,.8);font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+#chalk{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75),rgba(250,250,250,.97));z-index:4;transition:opacity .2s}
 </style>
 </head>
 <body>
@@ -131,15 +132,16 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
 <div id="tags"></div>
 <div id="vig"></div>
 <div id="flash"></div>
+<div id="chalk"></div>
 <div id="touch"></div>
 <div id="stickL" class="stick hidden"><div class="lbl" id="stickLbl">移動・2回タップで走る</div><div class="knob"></div><i><s id="stamBar"></s></i></div>
 <div id="cross"><i></i><b></b></div>
 <div id="dmg"></div>
 <div id="fireBtn" class="hidden"><span id="fireIco">🏋️</span><small id="fireTxt">投げる</small></div>
 <div id="modes" class="hidden">
-  <button data-m="rocket" class="empty" aria-label="20kgプレートに切り替え"><span>🥏</span><small id="mRocket">Lv3</small></button>
+  <button data-m="rocket" class="empty" aria-label="20kgプレートに切り替え"><span id="mRocketIco">🥏</span><small id="mRocket">Lv3</small></button>
   <button data-m="chami" aria-label="たたくに切り替え"><span>💥</span><small id="mChami">ポール</small></button>
-  <button data-m="drink" class="on" aria-label="ダンベルに切り替え"><span id="mDrinkIco">🏋️</span><small>ダンベル</small></button>
+  <button data-m="drink" class="on" aria-label="ダンベルに切り替え"><span id="mDrinkIco">🏋️</span><small id="mDrinkTxt">ダンベル</small></button>
 </div>
 <div id="lookHint" class="hidden">右側をなぞると視点が動く</div>
 <div id="hud" class="hidden">
@@ -173,12 +175,18 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
   <div class="card">
     <div class="logo">GYM BATTLE</div>
     <h1>MUSCLE<br>ARENA</h1>
-    <div class="sub">ジムでダンベルを投げ合い、最後まで立っていた人の勝ち!</div>
+    <div class="sub">ジムと体操アリーナで投げ合い、最後まで立っていた人の勝ち!</div>
     <div style="font-size:13px;font-weight:800;text-align:left">CPUの強さ</div>
     <div class="seg diffseg">
       <button data-d="easy">やさしい</button>
       <button data-d="normal" class="on">ふつう</button>
       <button data-d="hard">つよい</button>
+    </div>
+    <div style="font-size:13px;font-weight:800;text-align:left">ステージ</div>
+    <div class="seg stageseg">
+      <button data-s="gym">🏋️ ジム</button>
+      <button data-s="arena">🤸 体操アリーナ</button>
+      <button data-s="random" class="on">🎲 おまかせ</button>
     </div>
     <button class="btn" id="start">ひとりで対戦(CPU×9)</button>
     <button class="btn ghost" id="titleBgm">🎵 BGM:オン</button>
@@ -194,6 +202,7 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
       <b>落ちているもの</b><br>10kg/30kgダンベル/1kg×5/20kgプレート/🥤プロテイン(しばらく疲れにくい)/🧃スポドリ(疲労回復)<br>
       <b>休憩所</b><br>青い円に入ると3秒休憩して疲労度が0%に(プロテインバー・シャワールーム・スタジオ・2階ストレッチエリア・地下の給水所)。使うとしばらく使用中になる。<br>
       <b>レーダー</b><br>相手の位置は、自分のまわりの円に入ったときだけ分かる。今いる階の間取りが映る。<br>
+      <b>🤸 体操アリーナ</b><br>投げる物:スポンジ(無限)/倒立バー(Lv2から)/ストレッチバンド(引っぱってはじく。色は演技Lvで強くなる:黄→赤→緑→青→黒)/炭酸マグネシウム(白い煙で見えなくする)/はちみつ(床がべたべたになって遅くなる・Lv3から)。たたく=ストレッチポール。器具の前の円で演技すると演技Lvが上がり、体操技を覚える(跳馬の踏み切り板で観客席へ、鉄棒・段違い平行棒で振られて飛ぶ、ゆかで速く走る など)。つり輪を何回も練習すると…?<br>
       <b>🚪 隠し扉・隠し通路</b><br>ジムのどこかに、近づくと開く鏡や壁がある。裏の通路、隠し部屋(重いダンベルやプレートが湧く)、ほかの階へのワープを探そう。<br>
       <b>イベント</b><br>約1分ごと:🏋️ダンベル大放出/🎉1kgダンベル祭り/👑ジム王決定戦/📦30kgダンベル入荷/🧹清掃タイム/🔦停電/🥤プロテイン配布/💪パンプアップタイム<br>
       <b>追い込みタイム</b><br>3分で開始。休憩所は使えなくなり、全員がどんどん疲れていく。

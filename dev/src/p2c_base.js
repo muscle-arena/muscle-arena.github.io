@@ -7,40 +7,41 @@ const statusTex = (txt, col) => canvasTex(128, 64, (g) => {
 });
 const TEX_OPEN = statusTex('空き', '#6bff9e'), TEX_FULL = statusTex('使用中', '#ff6a4f');
 // h:{zx,zz,zy, sign:{x,y,z,ry}, col}
-function buildHotelVisual(h) {
+function buildHotelVisual(h, ox = 0) {
   if (h.zy === undefined) h.zy = surfaceAt(h.zx, h.zz, 1);
   const col = h.col || 0x4fd8ff;
-  if (h.sign) { h.status = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshBasicMaterial({ map: TEX_OPEN })); h.status.position.set(h.sign.x, h.sign.y, h.sign.z); h.status.rotation.y = h.sign.ry; scene.add(h.status); }
+  if (h.sign) { h.status = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshBasicMaterial({ map: TEX_OPEN })); h.status.position.set(h.sign.x - ox, h.sign.y, h.sign.z); h.status.rotation.y = h.sign.ry; scene.add(h.status); }
   const R = h.r || 1;
   h.ring = new THREE.Mesh(new THREE.RingGeometry(0.75 * R, 1.0 * R, 32), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, depthWrite: false }));
-  h.ring.rotation.x = -Math.PI / 2; h.ring.position.set(h.zx, h.zy + 0.04, h.zz); scene.add(h.ring);
+  h.ring.rotation.x = -Math.PI / 2; h.ring.position.set(h.zx - ox, h.zy + 0.04, h.zz); scene.add(h.ring);
   h.fill = new THREE.Mesh(new THREE.CircleGeometry(0.75 * R, 24), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, depthWrite: false }));
-  h.fill.rotation.x = -Math.PI / 2; h.fill.position.set(h.zx, h.zy + 0.035, h.zz); scene.add(h.fill);
+  h.fill.rotation.x = -Math.PI / 2; h.fill.position.set(h.zx - ox, h.zy + 0.035, h.zz); scene.add(h.fill);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.75 * R, 0.75 * R, h.beamH || 3.0, 24, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: h.beamOp ?? 0.12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
-  beam.position.set(h.zx, h.zy + (h.beamH || 3.0) / 2, h.zz); scene.add(beam); h.beam = beam;
+  beam.position.set(h.zx - ox, h.zy + (h.beamH || 3.0) / 2, h.zz); scene.add(beam); h.beam = beam;
   h.wasFull = false; h.baseCol = col;
 }
-// 筋トレの円:数が多いので、全部を1つのまとめた形(インスタンス)で描く
-let TRAIN_RING = null, TRAIN_FILL = null;
-function buildTrainVisuals() {
-  const n = TRAINS.length; if (!n) return;
-  TRAIN_RING = new THREE.InstancedMesh(new THREE.RingGeometry(0.75, 1.0, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }), n);
-  TRAIN_FILL = new THREE.InstancedMesh(new THREE.CircleGeometry(0.75, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }), n);
+// 筋トレ・演技の円:数が多いので、ステージごとに1つのまとめた形(インスタンス)で描く
+const TRAIN_SETS = [];
+function buildTrainVisuals(list, ox = 0) {
+  const n = list.length; if (!n) return;
+  const ring = new THREE.InstancedMesh(new THREE.RingGeometry(0.75, 1.0, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }), n);
+  const fill = new THREE.InstancedMesh(new THREE.CircleGeometry(0.75, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }), n);
   const m = new THREE.Matrix4(), c = new THREE.Color();
-  TRAINS.forEach((h, i) => {
+  list.forEach((h, i) => {
     if (h.zy === undefined) h.zy = surfaceAt(h.zx, h.zz, 1);
-    const R = h.r || 1; m.makeScale(R, 1, R); m.setPosition(h.zx, h.zy + 0.04, h.zz); TRAIN_RING.setMatrixAt(i, m); m.setPosition(h.zx, h.zy + 0.035, h.zz); TRAIN_FILL.setMatrixAt(i, m);
-    h.baseCol = h.col || 0xf5c400; h.wasFull = null; c.set(h.baseCol); TRAIN_RING.setColorAt(i, c); TRAIN_FILL.setColorAt(i, c);
+    const R = h.r || 1; m.makeScale(R, 1, R); m.setPosition(h.zx - ox, h.zy + 0.04, h.zz); ring.setMatrixAt(i, m); m.setPosition(h.zx - ox, h.zy + 0.035, h.zz); fill.setMatrixAt(i, m);
+    h.baseCol = h.col || 0xf5c400; h.wasFull = null; c.set(h.baseCol); ring.setColorAt(i, c); fill.setColorAt(i, c);
   });
-  TRAIN_RING.frustumCulled = TRAIN_FILL.frustumCulled = false;
-  scene.add(TRAIN_RING); scene.add(TRAIN_FILL);
+  ring.frustumCulled = fill.frustumCulled = false;
+  scene.add(ring); scene.add(fill); TRAIN_SETS.push({ list, ring, fill });
 }
 function updateHotelVisuals(t) {
-  if (TRAIN_RING) {
-    const c = new THREE.Color(); let dirty = false;
-    TRAINS.forEach((h, i) => { const full = h.closed > 0; if (full !== h.wasFull) { h.wasFull = full; c.set(full ? 0x55555f : h.baseCol); TRAIN_RING.setColorAt(i, c); TRAIN_FILL.setColorAt(i, c); dirty = true; } });
-    if (dirty) { TRAIN_RING.instanceColor.needsUpdate = true; TRAIN_FILL.instanceColor.needsUpdate = true; }
-    TRAIN_RING.material.opacity = 0.55 + Math.sin(t * 4) * 0.25;
+  const c = new THREE.Color();
+  for (const S of TRAIN_SETS) {
+    let dirty = false;
+    S.list.forEach((h, i) => { const full = h.closed > 0; if (full !== h.wasFull) { h.wasFull = full; c.set(full ? 0x55555f : h.baseCol); S.ring.setColorAt(i, c); S.fill.setColorAt(i, c); dirty = true; } });
+    if (dirty) { S.ring.instanceColor.needsUpdate = true; S.fill.instanceColor.needsUpdate = true; }
+    S.ring.material.opacity = 0.55 + Math.sin(t * 4) * 0.25;
   }
   for (const h of HOTELS) {
     const full = h.closed > 0;
@@ -57,7 +58,7 @@ function updateHotelVisuals(t) {
 //  移動の目印(CPUの道案内)
 // ---------------------------------------------------------------------
 const NODES = [];
-const addNode = (x, z, y = 0) => { const n = { x, z, y, n: [], id: NODES.length }; NODES.push(n); return n; };
+const addNode = (x, z, y = 0) => { x += VOX; const n = { x, z, y, n: [], id: NODES.length }; NODES.push(n); return n; };
 const link = (a, b) => { if (a === b || a.n.includes(b)) return; a.n.push(b); b.n.push(a); };
 const losNav = (a, b) => los3(a.x, a.y + 1.0, a.z, b.x, b.y + 1.0, b.z, 0.5) && los3(a.x, a.y + 0.35, a.z, b.x, b.y + 0.35, b.z, 0.5);
 function nearestNode(p) {

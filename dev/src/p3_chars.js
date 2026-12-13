@@ -10,7 +10,32 @@ function bottleMat(color) {
 }
 const DB_BAR_MAT = toon(0xc9cfd8);
 // 六角のラバーダンベル(縦向き。投げると回る)。中の名前は呑ませの「ボトル」のまま
-function makeBottle(color, size = 1) {
+// 体操アリーナの投げる物:スポンジ・炭酸マグネシウム・倒立バー・ストレッチバンド・ストレッチポール/はちみつ
+const WSTYLE = { id: 'gym' };
+const BAND_COLS = [0xffd21f, 0xe8303a, 0x2fae4a, 0x2f6fd8, 0x1a1a1d];   // 黄・赤・緑・青・黒(ゴムが強い順)
+const AW = { wood: toon(0xd9b07a), woodD: toon(0xb88a52), chalk: toon(0xf4f4f0), honey: toon(0xe8a21a), cap: toon(0xd8342c), pole: toon(0x6fc8ff), band: new Map() };
+const bandMat = (c) => { if (!AW.band.has(c)) AW.band.set(c, toon(c)); return AW.band.get(c); };
+function makeArenaWeapon(id, color) {
+  const g = new THREE.Group();
+  if (id === 'beer') { g.add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), bandMat(color || 0x2f6fd8))); }
+  else if (id === 'champagne') { g.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.2), AW.chalk)); }
+  else if (id === 'highball') {
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.08), AW.woodD); e.position.set(0, -0.02, s * 0.2); g.add(e); }
+    for (const y of [0.04, -0.06]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 8), AW.wood); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r); }
+    g.rotation.y = Math.PI / 2;
+  } else if (id === 'tequila') { const t = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 5, 16), bandMat(color || BAND_COLS[0])); t.scale.set(1, 1, 0.35); g.add(t); }
+  else if (id === 'chamisul') { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.62, 12), AW.pole); g.add(c); }
+  else g.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), bandMat(color || 0xffffff)));
+  return g;
+}
+function makeHoney() {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.36, 12), AW.honey); g.add(b);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.14, 10), AW.cap); c.position.y = 0.25; g.add(c);
+  return g;
+}
+function makeBottle(color, size = 1, id) {
+  if (WSTYLE.id === 'arena') { const w = makeArenaWeapon(id, color); w.scale.setScalar(size); return w; }
   const g = new THREE.Group();
   const m = bottleMat(color);
   for (const s of [-1, 1]) { const h = new THREE.Mesh(DB_HEAD, m); h.position.y = s * 0.17; g.add(h); }
@@ -21,6 +46,7 @@ function makeBottle(color, size = 1) {
 const PLATE_GEO = new THREE.CylinderGeometry(0.42, 0.42, 0.07, 22), PLATE_HUB = new THREE.CylinderGeometry(0.1, 0.1, 0.09, 12), PLATE_RIM = new THREE.TorusGeometry(0.37, 0.02, 6, 24);
 const PLATE_MAT = toon(0x2a2b30), PLATE_RIM_MAT = toon(0xff7a1f);
 function makePlate() {
+  if (WSTYLE.id === 'arena') return makeHoney();
   const g = new THREE.Group();
   g.add(new THREE.Mesh(PLATE_GEO, PLATE_MAT)); g.add(new THREE.Mesh(PLATE_HUB, DB_BAR_MAT));
   const r = new THREE.Mesh(PLATE_RIM, PLATE_RIM_MAT); r.rotation.x = Math.PI / 2; r.position.y = 0.04; g.add(r);
@@ -120,7 +146,7 @@ function makeChar(o) {
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), skinM); hand.position.y = -0.5; p.add(hand);
     inner.add(p); return p;
   });
-  const bottle = makeBottle(DRINKS.beer.color, DRINKS.beer.size); bottle.position.set(0, -0.56, 0.05); bottle.rotation.z = Math.PI / 2; arms[1].add(bottle);
+  const bottle = makeBottle(DRINKS.beer.color, DRINKS.beer.size, 'beer'); bottle.position.set(0, -0.56, 0.05); bottle.rotation.z = Math.PI / 2; arms[1].add(bottle);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 32), new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: 0.85, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
   const buffRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.05, 6, 32), new THREE.MeshBasicMaterial({ color: 0xffe14f }));

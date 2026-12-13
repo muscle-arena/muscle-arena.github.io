@@ -47,7 +47,7 @@ class Fighter {
     if (this.model.bottleId === id) return;
     this.model.bottleId = id;
     const old = this.model.bottle, parent = old.parent;
-    const nb = makeBottle(DRINKS[id].color, DRINKS[id].size); nb.position.copy(old.position); nb.rotation.copy(old.rotation);
+    const nb = makeBottle(DRINKS[id].color, DRINKS[id].size, id); nb.position.copy(old.position); nb.rotation.copy(old.rotation);
     parent.remove(old); parent.add(nb); this.model.bottle = nb;
   }
   dispose() { scene.remove(this.model.g); this.tag.remove(); }
@@ -58,7 +58,34 @@ const drinkOf = (f) => (G.event.id === 'champ' ? 'champagne' : f.weapon);
 const targetable = (f) => f.alive && !f.hidden;
 const chest = (f) => ({ x: f.pos.x, y: f.pos.y + 1.25, z: f.pos.z });
 const eye = (f) => ({ x: f.pos.x, y: f.pos.y + 1.8, z: f.pos.z });
-const canSee = (a, b) => los3(a.x, a.y, a.z, b.x, b.y, b.z);
+// 炭酸マグネシウムの白い煙:中にいる人は見えない(CPUも狙えない)
+const CLOUDS = [];
+const CLOUD_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false });
+const CLOUD_GEO = new THREE.IcosahedronGeometry(1, 1);
+function addCloud(x, y, z) {
+  const g = new THREE.Group(); const R = 3.0;
+  for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(CLOUD_GEO, CLOUD_MAT.clone()); const a = k / 6 * Math.PI * 2; m.position.set(Math.cos(a) * 1.2, 1.0 + (k % 2) * 0.8, Math.sin(a) * 1.2); m.scale.setScalar(1.5 + (k % 3) * 0.4); g.add(m); }
+  g.position.set(x, y, z); scene.add(g); CLOUDS.push({ x, y, z, r: R, t: 7, g });
+}
+function updateClouds(dt) {
+  for (let i = CLOUDS.length - 1; i >= 0; i--) { const c = CLOUDS[i]; c.t -= dt; const o = Math.min(0.85, c.t / 2.5); c.g.children.forEach((m, k) => { m.material.opacity = o; m.scale.setScalar((1.5 + (k % 3) * 0.4) * (1 + (7 - c.t) * 0.05)); }); if (c.t <= 0) { scene.remove(c.g); CLOUDS.splice(i, 1); } }
+  const me = G.me; let k = 0;
+  if (me && me.alive) for (const c of CLOUDS) { const d = Math.hypot(me.pos.x - c.x, me.pos.z - c.z, me.pos.y + 1.4 - c.y - 1.2); if (d < c.r) k = Math.max(k, Math.min(1, c.t / 2.5) * (1 - d / c.r * 0.5)); }
+  $('chalk').style.opacity = (k * 0.85).toFixed(2);
+}
+const inCloud = (p) => CLOUDS.some((c) => Math.hypot(p.x - c.x, p.z - c.z, p.y - c.y - 1.2) < c.r);
+const segCloud = (a, b) => CLOUDS.some((c) => { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L2 = dx * dx + dy * dy + dz * dz || 1; const t = clamp(((c.x - a.x) * dx + (c.y + 1.2 - a.y) * dy + (c.z - a.z) * dz) / L2, 0, 1); return Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y - 1.2, a.z + dz * t - c.z) < c.r * 0.85; });
+const canSee = (a, b) => !segCloud(a, b) && los3(a.x, a.y, a.z, b.x, b.y, b.z);
+// はちみつ:床がべたべたになり、踏むと遅くなる
+const HONEY = [];
+const HONEY_GEO = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
+function addHoney(x, y, z) {
+  const m = new THREE.Mesh(HONEY_GEO, new THREE.MeshBasicMaterial({ color: 0xe8a21a, transparent: true, opacity: 0.8, depthWrite: false }));
+  m.scale.setScalar(2.6); m.position.set(x, y + 0.04, z); scene.add(m); HONEY.push({ x, y, z, r: 2.6, t: 14, m });
+}
+function updateHoney(dt) { for (let i = HONEY.length - 1; i >= 0; i--) { const h = HONEY[i]; h.t -= dt; h.m.material.opacity = Math.min(0.8, h.t / 2); if (h.t <= 0) { scene.remove(h.m); HONEY.splice(i, 1); } } }
+const honeySlow = (p) => (HONEY.some((h) => Math.abs(p.y - h.y) < 0.8 && Math.hypot(p.x - h.x, p.z - h.z) < h.r) ? 0.45 : 1);
+function clearStageFx() { for (const c of CLOUDS) scene.remove(c.g); CLOUDS.length = 0; for (const h of HONEY) scene.remove(h.m); HONEY.length = 0; }
 
 // ---------------------------------------------------------------------
 //  アイテム
@@ -89,13 +116,13 @@ function spawnItem(type, at, id) {
   beam.position.y = 1.2; g.add(beam);
   const holder = new THREE.Group(); holder.position.y = 0.9; g.add(holder);
   if (info.kind === 'drink') {
-    const b = makeBottle(col); b.scale.setScalar(2.2); b.position.y = -0.3; holder.add(b);
-    if (type === 'champagne') { for (const s of [-1, 1]) { const b2 = makeBottle(col); b2.scale.setScalar(1.5); b2.position.set(s * 0.38, -0.35, 0); holder.add(b2); } }
+    const b = makeBottle(col, 1, type); b.scale.setScalar(2.2); b.position.y = -0.3; holder.add(b);
+    if (type === 'champagne') { for (const s of [-1, 1]) { const b2 = makeBottle(col, 1, type); b2.scale.setScalar(1.5); b2.position.set(s * 0.38, -0.35, 0); holder.add(b2); } }
   } else if (type === 'rocket') {
     const r = makeRocketMesh(0xf2a531); r.scale.setScalar(1.3); r.rotation.x = -0.6; holder.add(r);
   } else if (type === 'chamisul') {
-    const b = makeBottle(0x5fd08a); b.scale.setScalar(2.4); b.position.y = -0.3; holder.add(b);
-    const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.3, 12), toon(0xf4f4f4)); lb.position.y = -0.3; holder.add(lb);
+    const b = makeBottle(0x5fd08a, 1, 'chamisul'); b.scale.setScalar(2.4); b.position.y = -0.3; holder.add(b);
+    if (WSTYLE.id !== 'arena') { const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.3, 12), toon(0xf4f4f4)); lb.position.y = -0.3; holder.add(lb); }
   } else if (type === 'present') {
     holder.add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.7), toon(0xe8303a)));
     holder.add(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.16), toon(0xffe14f)));
@@ -137,6 +164,9 @@ function applyFx(ev) {
       if (d < 14) G.shake = Math.max(G.shake, 0.4);
       break;
     }
+    case 'cloud': addCloud(ev.x, ev.y, ev.z); if (nearMe(ev.x, ev.z, 20)) noise(0.4, 0.15, 1800, 0.5); break;
+    case 'honey': addHoney(ev.x, ev.y, ev.z); burst(ev.x, ev.y + 0.3, ev.z, 0xe8a21a, 14, 2.5); if (nearMe(ev.x, ev.z, 20)) tone(150, 0.3, 'sine', 0.15, 0.4); break;
+    case 'launch': { burst(ev.x, ev.y + 0.3, ev.z, 0xffd21f, 12, 3); if (nearMe(ev.x, ev.z, 24)) { tone(330, 0.12, 'triangle', 0.12); tone(660, 0.2, 'triangle', 0.1, 1, 0.08); } if (ev.i === G.myIdx && ev.m) banner(`🤸 ${esc(ev.m)}`, 1.1); break; }
     case 'fizz': burst(ev.x, ev.y + 0.3, ev.z, 0x999999, 12, 2); if (nearMe(ev.x, ev.z, 20)) tone(240, 0.25, 'square', 0.05, 0.4); break;
     case 'chami': if (nearMe(ev.x, ev.z, 20)) { tone(880, 0.08, 'triangle', 0.12); tone(1320, 0.14, 'triangle', 0.12, 1, 0.06); } break;
     case 'streak': feed(`🔥 ${colName(ev.i)} が${ev.n}人連続でオールアウトさせた!`); break;
@@ -176,10 +206,10 @@ function applyFx(ev) {
     case 'king': feed(ev.ok ? `👑 ジム王 ${colName(ev.i)} が逃げ切った!疲労0%+30kgダンベル` : '👑 ジム王決定戦 終了'); break;
     case 'train': {
       const f = G.fighters[ev.i]; if (f) burst(f.pos.x, f.pos.y + 1.6, f.pos.z, 0xb6f03c, 18, 3);
-      if (ev.i === G.myIdx) { SFX.win(); banner(`💪 ${esc(ev.n)} 完了!<small>${STAT_TXT[ev.s] || ''}${ev.up ? ` / 筋力 Lv${ev.lv}` : ''}(しばらくバーベルが使える)</small>`, 1.8); }
+      if (ev.i === G.myIdx) { SFX.win(); if (STAGE.style === 'arena') banner(`🤸 ${esc(ev.n)} ${ARENA_SCORE()}<small>${STAT_TXT[ev.s] || ''}${ev.up ? ` / 演技 Lv${ev.lv}` : ''}${ev.sk ? `<br>✨ ${esc(ev.sk)}` : ''}</small>`, 2.2); else banner(`💪 ${esc(ev.n)} 完了!<small>${STAT_TXT[ev.s] || ''}${ev.up ? ` / 筋力 Lv${ev.lv}` : ''}(しばらくバーベルが使える)</small>`, 1.8); }
       break;
     }
-    case 'lap': { const f = G.fighters[ev.i]; if (f) burst(f.pos.x, f.pos.y + 1.5, f.pos.z, 0x4fd8ff, 20, 3); if (ev.i === G.myIdx) { SFX.win(); banner('🏃 1周完走!<small>疲労 -30% / しばらく足が速くなる</small>', 1.6); } else feed(`🏃 ${colName(ev.i)} がトラックを1周`); break; }
+    case 'lap': { const f = G.fighters[ev.i]; if (f) burst(f.pos.x, f.pos.y + 1.5, f.pos.z, 0x4fd8ff, 20, 3); if (ev.i === G.myIdx) { SFX.win(); banner(`🏃 ${STAGE.trackName}を1周!<small>疲労 -30% / しばらく足が速くなる</small>`, 1.6); } else feed(`🏃 ${colName(ev.i)} が${STAGE.trackName}を1周`); break; }
     case 'lvlock': if (ev.i === G.myIdx) toast(ev.s); break;
     case 'left': feed(`${colName(ev.i)} が帰った(ここからはCPUが代わりに参加)`); break;
     case 'out': if (ev.i === G.myIdx) onMyOut(ev.r); break;
@@ -207,15 +237,33 @@ const STAGES = {
     tequila: { x: 65.5, z: 20, y: 0 },
     items: () => ['highball', 'highball', 'highball', 'champagne', 'champagne', 'tequila', 'tequila', 'rocket', 'rocket', 'rocket', 'ukon', 'ukon', 'water', 'water', 'water', 'highball', 'champagne', 'tequila', 'rocket', 'water'].map((t) => [gymPoint(), t]),
     roadPoint: () => gymPoint(),
+    lobbyPoint: () => gymPoint('lobby'),
     special: () => G_SPECIAL.all,
+    R: { r: G2R, fl: floorOf, ox: 0, w: GW, h: GD, names: ['1F', '2F', 'B1'], track: { fl: 2, x0: 2, z0: 2, x1: GW - 2, z1: GD - 2 } },
+    floorName: (p) => ['1階', '2階', '地下1階'][floorOf(p.y)],
+    onTrack, trackSector, trackName: 'トラック',
+    update: (dt, t, ev) => updateGym(dt, t, ev),
+    titleCam: (a) => { camera.position.set(65.5 + Math.sin(a) * 5, 7.5, 50); camera.lookAt(65.5 + Math.sin(a * 0.7) * 8, 2.2, 14); },
+    lvName: '筋力', trainVerb: '筋トレ', style: 'gym',
+    env: { hemi: 1.35, amb: 0.32, sun: 0.55, bg: 0x0b0c0e, fog: 0x0e0f12, hc: 0xfff0dc, near: 70, far: 190 },
   },
+  arena: ARENA_STAGE,
 };
 const STAGE_IDS = Object.keys(STAGES);
 let STAGE = STAGES.gym;
 G.stageId = 'gym';
+// 武器の中身はステージごとに入れかえる(ジムの値を覚えておく)
+const W_BASE = { drinks: JSON.parse(JSON.stringify(DRINKS, (k, v) => (v === Infinity ? 'INF' : v))), items: JSON.parse(JSON.stringify(ITEMS)), rocket: { ...ROCKET }, events: JSON.parse(JSON.stringify(EVENTS)) };
+function applyWeapons(st) {
+  for (const id of DRINK_IDS) { const b = { ...W_BASE.drinks[id] }; if (b.ammo === 'INF') b.ammo = Infinity; Object.keys(DRINKS[id]).forEach((k) => delete DRINKS[id][k]); Object.assign(DRINKS[id], b, (st.weapons && st.weapons.drinks[id]) || {}); }
+  for (const id of ITEM_IDS) Object.assign(ITEMS[id], W_BASE.items[id], (st.weapons && st.weapons.items[id]) || {});
+  Object.keys(ROCKET).forEach((k) => delete ROCKET[k]); Object.assign(ROCKET, W_BASE.rocket, (st.weapons && st.weapons.rocket) || {});
+  WSTYLE.id = st.style || 'gym';
+  for (const id of EVENT_IDS) { Object.assign(EVENTS[id], W_BASE.events[id]); const o = st.evNames && st.evNames[id]; if (o) { EVENTS[id].name = o[0]; EVENTS[id].icon = o[1]; EVENTS[id].desc = o[2]; } }
+}
 function setStage(id) {
   if (!STAGES[id]) id = 'gym';
-  STAGE = STAGES[id]; G.stageId = id;
+  STAGE = STAGES[id]; G.stageId = id; applyWeapons(STAGE);
   Object.assign(BOUND, STAGE.bound);
   for (const k of STAGE_IDS) STAGE_ROOTS[k].visible = k === id;
   for (const h of HOTELS) if (h.ring) { const on = (h.stage || (h.station ? 'station' : 'city')) === id; h.ring.visible = h.fill.visible = on; if (h.status) h.status.visible = on; if (!on) h.beam.visible = false; }
@@ -234,7 +282,7 @@ function clearMatch() {
   for (const f of G.fighters) f.dispose();
   for (const p of G.projs) scene.remove(p.mesh);
   for (const it of G.items) scene.remove(it.g);
-  G.fighters = []; G.projs = []; G.items = [];
+  G.fighters = []; G.projs = []; G.items = []; clearStageFx();
   $('feed').innerHTML = '';
 }
 function resetCommon(myIdx) {
@@ -386,7 +434,7 @@ function throwDrink(f, target) {
   for (let k = 0; k < D.count; k++) {
     const a = wob + (k - (D.count - 1) / 2) * D.spread, ca = Math.cos(a), sa = Math.sin(a);
     const rx = dx * ca + dz * sa, rz = -dx * sa + dz * ca;
-    addProj({ id: G.projSeq++, x: ox, y: oy, z: oz, sx: ox, sy: oy, sz: oz, vx: rx / tt, vy: dy / tt + 0.5 * GRAV * tt, vz: rz / tt, age: 0, life: tt * 1.6 + 0.5, owner: f, drink: id });
+    addProj({ id: G.projSeq++, x: ox, y: oy, z: oz, sx: ox, sy: oy, sz: oz, vx: rx / tt, vy: dy / tt + 0.5 * GRAV * tt, vz: rz / tt, age: 0, life: tt * 1.6 + 0.5, owner: f, drink: id, tier: D.band ? f.lv : 0 });
   }
   f.yaw = Math.atan2(dx, dz); f.throwAnim = 0.25; f.aimT = 0.6;
   if (G.event.id !== 'champ' && f.ammo !== Infinity) { f.ammo--; if (f.ammo <= 0) f.setWeapon('beer'); }
@@ -434,13 +482,19 @@ function throwRocket(f, target) {
 function makeRocketMesh() { const g = new THREE.Group(); const p = makePlate(); p.scale.setScalar(1.2); g.add(p); return g; }
 function addProj(p) {
   if (p.rocket) { p.mesh = makeRocketMesh(); p.spin = 22; }
-  else { p.mesh = makeBottle(DRINKS[p.drink].color, DRINKS[p.drink].size * 1.25); p.spin = rand(8, 13); }
+  else { const D = DRINKS[p.drink]; p.mesh = makeBottle(D.band ? BAND_COLS[clamp((p.tier || 1) - 1, 0, 4)] : D.color, D.size * 1.25, p.drink); p.spin = D.band ? 0 : rand(8, 13); }
   scene.add(p.mesh); G.projs.push(p); return p;
 }
 // 爆風:半径内の全員(自分も半分)に、離れるほど弱く
 function explode(p, x, y, z) {
   const trav = Math.hypot(x - p.sx, y - p.sy, z - p.sz);
   const D = DRINKS[p.drink];
+  if (ROCKET.honey) {
+    const gy = surfaceAt(x, z, y + 0.5);
+    fx({ k: 'honey', x: +x.toFixed(1), y: +gy.toFixed(2), z: +z.toFixed(1) });
+    for (const f of G.fighters) { if (!targetable(f) || f === p.owner) continue; const c = chest(f); if (Math.hypot(c.x - x, c.y - y, c.z - z) < 1.4) damage(f, p.owner, p.drink, ROCKET.base, { kx: p.vx * 0.04, kz: p.vz * 0.04 }); }
+    return true;
+  }
   if (trav < ROCKET.arm) { fx({ k: 'fizz', x: +x.toFixed(1), y: +y.toFixed(2), z: +z.toFixed(1), d: DRINK_IDS.indexOf(p.drink) }); return false; }
   fx({ k: 'boom', x: +x.toFixed(1), y: +y.toFixed(2), z: +z.toFixed(1), d: DRINK_IDS.indexOf(p.drink) });
   for (const f of G.fighters) {
@@ -460,7 +514,9 @@ function applyHit(target, proj) {
   const trav = Math.hypot(proj.x - proj.sx, proj.y - proj.sy, proj.z - proj.sz), near = D.range * 0.55;
   const fall = trav <= near ? 1 : lerp(1, 0.5, clamp((trav - near) / (D.range - near), 0, 1));
   const pw = proj.owner && proj.owner.buffs && proj.owner.buffs.power > 0 ? 1.3 : 1;
-  damage(target, proj.owner, proj.drink, D.dmg * fall * pw, { kx: proj.vx * 0.06, kz: proj.vz * 0.06 });
+  const bandK = D.band ? 0.55 + 0.2 * (proj.tier || 1) : 1;
+  damage(target, proj.owner, proj.drink, D.dmg * fall * pw * bandK, { kx: proj.vx * 0.06 * bandK, kz: proj.vz * 0.06 * bandK });
+  if (D.cloud && !proj.cl) { proj.cl = 1; fx({ k: 'cloud', x: +proj.x.toFixed(1), y: +target.pos.y.toFixed(2), z: +proj.z.toFixed(1) }); }
 }
 function damage(target, owner, drink, base, kb) {
   const king = G.event.id === 'king' && G.event.king === target.idx;
@@ -488,7 +544,7 @@ function startEvent() {
   if (id === 'full') for (const h of HOTELS) h.closed = Math.max(h.closed, EVENTS.full.dur);
   if (id === 'king') { const c = G.fighters.filter(targetable).sort((a, b) => a.drunk - b.drunk)[0]; G.event.king = c ? c.idx : -1; }
   if (id === 'pump') for (const t of TRAINS) t.closed = 0;
-  if (id === 'protein') for (let k = 0; k < 12; k++) spawnItem(weightedItem(), gymPoint('lobby'));
+  if (id === 'protein') for (let k = 0; k < 12; k++) spawnItem(weightedItem(), STAGE.lobbyPoint());
 }
 function endEvent() {
   const e = G.event;
@@ -722,7 +778,7 @@ function updateHuman(f, dt, cmd) {
   const moving = Math.hypot(wx, wz) > 0.12;
   const dr = f.drunk / 100;
   f.running = !!cmd.run && moving && f.stam > 0.05;
-  const speed = 6.0 * (1 - dr * 0.14) * (f.running ? RUN_MUL * (1 - dr * 0.1) : 1) * (f.buffs.speed > 0 ? 1.2 : 1) * (onTrack(f.pos) ? 1.15 : 1);
+  const speed = 6.0 * (1 - dr * 0.14) * (f.running ? RUN_MUL * (1 - dr * 0.1) : 1) * (f.buffs.speed > 0 ? 1.2 : 1) * (STAGE.onTrack(f.pos) ? 1.15 : 1) * honeySlow(f.pos) * (STAGE.speedMul ? STAGE.speedMul(f) : 1);
   f.vel.x = lerp(f.vel.x, wx * speed, Math.min(1, dt * 12));
   f.vel.z = lerp(f.vel.z, wz * speed, Math.min(1, dt * 12));
   f.aimT -= dt;
@@ -775,7 +831,7 @@ function updateAI(f, dt) {
       if (score < gd && d < 70) { gd = score; goal = { x: h.zx, z: h.zz, y: h.zy }; gt = 'hotel'; }
     }
     // 筋トレ(相手がいない・あまり疲れていない時)
-    if (!tgt && f.drunk < 50 && (f.lv < MAX_LV || f.pump <= 0)) for (const t of TRAINS) {
+    if (!tgt && f.drunk < 50 && (f.lv < MAX_LV || f.pump <= 0)) for (const t of TRAINS) { if ((t.stage || 'gym') !== G.stageId) continue;
       if (t.closed > 0 || Math.abs(t.zy - f.pos.y) > 1) continue;
       const d = Math.hypot(t.zx - f.pos.x, t.zz - f.pos.z), score = d / (f.lv < 3 ? 2.2 : 1.2);
       if (score < gd && d < 30) { gd = score; goal = { x: t.zx, z: t.zz, y: t.zy }; gt = 'hotel'; }
@@ -853,7 +909,7 @@ function updateAI(f, dt) {
   const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
   const far = ai.goal ? Math.hypot(ai.goal.x - f.pos.x, ai.goal.z - f.pos.z) : 0;
   f.running = (mx || mz) && f.stam > (f.running ? 0.1 : 2.5) && (fleeing || (!tgt && far > 22) || (ai.goalType === 'item' && far > 10));
-  const speed = 5.7 * (1 - dr * 0.14) * (f.running ? RUN_MUL * (1 - dr * 0.1) : 1) * (f.buffs.speed > 0 ? 1.2 : 1) * (onTrack(f.pos) ? 1.15 : 1);
+  const speed = 5.7 * (1 - dr * 0.14) * (f.running ? RUN_MUL * (1 - dr * 0.1) : 1) * (f.buffs.speed > 0 ? 1.2 : 1) * (STAGE.onTrack(f.pos) ? 1.15 : 1) * honeySlow(f.pos) * (STAGE.speedMul ? STAGE.speedMul(f) : 1);
   f.vel.x = lerp(f.vel.x, mx * speed, Math.min(1, dt * 10));
   f.vel.z = lerp(f.vel.z, mz * speed, Math.min(1, dt * 10));
 }
@@ -883,14 +939,17 @@ function updateLogic(f, dt, localCmd) {
   else if (f.ctrl === 'local') updateHuman(f, dt, localCmd);
   else if (f.ctrl === 'remote') updateHuman(f, dt, f.cmd);
   else updateAI(f, dt);
+  if (f.fly) { f.vel.x = f.fly.vx; f.vel.z = f.fly.vz; }
   f.pos.x += f.vel.x * dt; f.pos.z += f.vel.z * dt;
   for (const v of volsAt(f.pos.x, f.pos.z)) if (v.tag === 'esc' && f.pos.x > v.x0 && f.pos.x < v.x1 && f.pos.z > v.z0 && f.pos.z < v.z1 && Math.abs(topAt(v, f.pos.x, f.pos.z) - f.pos.y) < 0.4) f.pos.z += v.push * dt;
   resolveChar(f.pos, 0.45);
   followGround(f.pos, dt);
   // 地下の周回トラック:スタミナが減らず、1周(4つの角)でごほうび
-  if (onTrack(f.pos)) {
+  if (f.fly) { f.fly.t += dt; if (f.fly.t > 0.15 && !f.pos.vy) f.fly = null; }
+  if (STAGE.onFighter) STAGE.onFighter(f, dt);
+  if (STAGE.onTrack(f.pos)) {
     f.stam = Math.min(STAMINA, f.stam + dt * 0.8);
-    const s = trackSector(f.pos);
+    const s = STAGE.trackSector(f.pos);
     if (f.lapS === undefined) f.lapS = s;
     else if (s !== f.lapS) {
       const d = (s - f.lapS + 4) % 4;
@@ -899,7 +958,7 @@ function updateLogic(f, dt, localCmd) {
       if (f.lapN >= 4) { f.lapN = 0; f.drunk = Math.max(0, f.drunk - 30); f.buffs.speed = Math.max(f.buffs.speed || 0, 25); fx({ k: 'lap', i: f.idx }); }
     }
   } else { f.lapS = undefined; f.lapN = 0; f.lapDir = 0; }
-  if (f.running && !onTrack(f.pos)) { f.stam = Math.max(0, f.stam - dt); f.runT = 0; } else { f.runT += dt; if (f.runT > 0.8) f.stam = Math.min(STAMINA, f.stam + dt * 0.7); }
+  if (f.running && !STAGE.onTrack(f.pos)) { f.stam = Math.max(0, f.stam - dt); f.runT = 0; } else { f.runT += dt; if (f.runT > 0.8) f.stam = Math.min(STAMINA, f.stam + dt * 0.7); }
   for (let i = G.items.length - 1; i >= 0; i--) {
     const it = G.items[i];
     if (dist2(f.pos, it) < 1.2 * 1.2 && Math.abs(f.pos.y - it.y) < 1.6 && pickItem(f, it)) removeItem(i);
@@ -924,7 +983,8 @@ function updateLogic(f, dt, localCmd) {
       const t = TRAINS[ti]; t.closed = G.event.id === 'pump' ? 3 : TRAIN_COOLDOWN;
       const up = f.lv < MAX_LV; if (up) f.lv++;
       f.pump = PUMP_TIME; f.buffs[t.stat] = PUMP_TIME; f.trainT = 0; f.trainAt = -1;
-      fx({ k: 'train', i: f.idx, n: t.name, s: t.stat, up: up ? 1 : 0, lv: f.lv });
+      const sk = STAGE.onTrain ? STAGE.onTrain(f, t) : '';
+      fx({ k: 'train', i: f.idx, n: t.name, s: t.stat, up: up ? 1 : 0, lv: f.lv, sk });
       if (f.ai) { f.ai.path = []; f.ai.think = 0; }
     }
   } else { f.trainT = 0; f.trainAt = -1; }
@@ -1027,7 +1087,7 @@ function updateProjectiles(dt) {
       if (hitG || hitW || timeUp) {
         dead = true;
         if (p.rocket) explode(p, p.x, Math.max(p.y, gy + 0.1), p.z);
-        else fx({ k: 'brk', x: +p.x.toFixed(1), y: +(hitW ? p.y : gy).toFixed(2), z: +p.z.toFixed(1), d: di, g: hitW ? 0 : 1 });
+        else { fx({ k: 'brk', x: +p.x.toFixed(1), y: +(hitW ? p.y : gy).toFixed(2), z: +p.z.toFixed(1), d: di, g: hitW ? 0 : 1 }); if (DRINKS[p.drink].cloud) { fx({ k: 'cloud', x: +p.x.toFixed(1), y: +gy.toFixed(2), z: +p.z.toFixed(1) }); } }
         break;
       }
     }
@@ -1427,13 +1487,13 @@ function drawRadar() {
   }
   const poly = (r, col) => { const pts = [tr(r.x0, r.z0), tr(r.x1, r.z0), tr(r.x1, r.z1), tr(r.x0, r.z1)]; rctx.fillStyle = col; rctx.beginPath(); rctx.moveTo(...pts[0]); for (const p of pts.slice(1)) rctx.lineTo(...p); rctx.closePath(); rctx.fill(); };
   {
-    const fl = floorOf(me.pos.y);
-    poly({ x0: 0, x1: GW, z0: 0, z1: GD }, fl === 2 ? 'rgba(40,60,50,.8)' : 'rgba(60,62,70,.75)');
-    if (fl === 2) { rctx.strokeStyle = 'rgba(90,130,230,.9)'; rctx.lineWidth = 6; const a = tr(2, 2), b = tr(GW - 2, 2), c = tr(GW - 2, GD - 2), d = tr(2, GD - 2); rctx.beginPath(); rctx.moveTo(...a); rctx.lineTo(...b); rctx.lineTo(...c); rctx.lineTo(...d); rctx.closePath(); rctx.stroke(); }
-    for (const r of G2R.solid[fl]) poly(r, 'rgba(150,154,170,.95)');
-    for (const r of G2R.stairs[fl]) poly(r, 'rgba(245,196,0,.85)');
-    for (const t of TRAINS) { if (floorOf(t.zy) !== fl) continue; const [x, y] = tr(t.zx, t.zz); rctx.fillStyle = t.closed > 0 ? '#666' : '#b6f03c'; rctx.beginPath(); rctx.arc(x, y, 3, 0, Math.PI * 2); rctx.fill(); }
-    rctx.fillStyle = '#fff'; rctx.font = 'bold 22px sans-serif'; rctx.textAlign = 'left'; rctx.textBaseline = 'top'; rctx.fillText(['1F', '2F', 'B1'][fl], 14, RC - 11);
+    const RR = STAGE.R, O = RR.ox, fl = RR.fl(me.pos.y), sh = (r) => ({ x0: r.x0 + O, x1: r.x1 + O, z0: r.z0, z1: r.z1 });
+    poly(sh({ x0: RR.x0 || 0, x1: RR.w, z0: RR.z0 || 0, z1: RR.h }), RR.track && fl === RR.track.fl ? 'rgba(40,60,50,.8)' : 'rgba(60,62,70,.75)');
+    if (RR.track && fl === RR.track.fl) { const T = RR.track; rctx.strokeStyle = 'rgba(90,130,230,.9)'; rctx.lineWidth = 6; const a = tr(T.x0 + O, T.z0), b = tr(T.x1 + O, T.z0), c = tr(T.x1 + O, T.z1), d = tr(T.x0 + O, T.z1); rctx.beginPath(); rctx.moveTo(...a); rctx.lineTo(...b); rctx.lineTo(...c); rctx.lineTo(...d); rctx.closePath(); rctx.stroke(); }
+    for (const r of RR.r.solid[fl]) poly(sh(r), 'rgba(150,154,170,.95)');
+    for (const r of RR.r.stairs[fl]) poly(sh(r), 'rgba(245,196,0,.85)');
+    for (const t of TRAINS) { if ((t.stage || 'gym') !== G.stageId || RR.fl(t.zy) !== fl) continue; const [x, y] = tr(t.zx, t.zz); rctx.fillStyle = t.closed > 0 ? '#666' : '#b6f03c'; rctx.beginPath(); rctx.arc(x, y, 3, 0, Math.PI * 2); rctx.fill(); }
+    rctx.fillStyle = '#fff'; rctx.font = 'bold 22px sans-serif'; rctx.textAlign = 'left'; rctx.textBaseline = 'top'; rctx.fillText(RR.names[fl], 14, RC - 11);
   }
   // 索敵の円
   rctx.strokeStyle = 'rgba(127,246,255,.55)'; rctx.lineWidth = 2;
@@ -1441,7 +1501,7 @@ function drawRadar() {
   rctx.strokeStyle = 'rgba(127,246,255,.25)'; rctx.beginPath(); rctx.arc(RC, RC, RADAR_R * RS / 2, 0, Math.PI * 2); rctx.stroke();
   // 休憩所
   for (const h of HOTELS) {
-    if (floorOf(h.zy) !== floorOf(me.pos.y)) continue;
+    if ((h.stage || 'gym') !== G.stageId || STAGE.R.fl(h.zy) !== STAGE.R.fl(me.pos.y)) continue;
     const [x, y] = tr(h.zx, h.zz);
     rctx.fillStyle = h.closed > 0 ? '#777' : '#2aa8d8'; rctx.fillRect(x - 8, y - 8, 16, 16);
     rctx.fillStyle = '#fff'; rctx.font = 'bold 13px sans-serif'; rctx.textAlign = 'center'; rctx.textBaseline = 'middle'; rctx.fillText('休', x, y + 1);
@@ -1449,7 +1509,7 @@ function drawRadar() {
   for (const it of G.items) {
     if (dist2(me.pos, it) > RVIEW * RVIEW) continue;
     const [x, y] = tr(it.x, it.z); rctx.fillStyle = it.type === 'water' ? '#6fc8ff' : it.type === 'ukon' ? '#ffd21f' : '#ffffff';
-    if (floorOf(it.y) !== floorOf(me.pos.y)) rctx.globalAlpha = 0.3;
+    if (STAGE.R.fl(it.y) !== STAGE.R.fl(me.pos.y)) rctx.globalAlpha = 0.3;
     rctx.beginPath(); rctx.arc(x, y, 4, 0, Math.PI * 2); rctx.fill(); rctx.globalAlpha = 1;
   }
   // 相手(円の中だけ)
@@ -1482,14 +1542,14 @@ function updateHUD(dt) {
   let w = 'しらふ'; for (const [v, s] of DRUNK_WORDS) if (d >= v) w = s;
   $('gText').textContent = p.hidden ? '💤 休憩中…' : p.trainT > 0 ? `💪 筋トレ中… ${Math.round(p.trainT / TRAIN_TIME * 100)}%` : `疲労度 ${d}% ${w}`;
   const id = drinkOf(p), D = DRINKS[id];
-  $('wName').textContent = D.name; $('wAbv').textContent = `筋力 Lv${p.lv}`;
+  $('wName').textContent = D.name; $('wAbv').textContent = `${STAGE.lvName} Lv${p.lv}${STAGE.bandName ? STAGE.bandName(p, id) : ''}`;
   $('wAmmo').textContent = (G.event.id === 'champ' ? '投げ放題' : p.ammo === Infinity ? '∞' : `残り${p.ammo}回`) + (p.rockets > 0 ? ` 🥏×${p.rockets}` : '');
-  $('clock').textContent = `📍 ${['1階', '2階', '地下1階'][floorOf(p.pos.y)]}${onTrack(p.pos) ? ' トラック(速く走れる)' : ''}${p.lapN ? ` 周回 ${p.lapN}/4` : ''}`;
+  $('clock').textContent = `📍 ${STAGE.floorName(p.pos)}${STAGE.onTrack(p.pos) ? ` ${STAGE.trackName}(速く走れる)` : ''}${p.lapN ? ` 周回 ${p.lapN}/4` : ''}`;
   const cRdy = p.alive && !!chamiTarget(p);
   if ((atkMode === 'rocket' && p.rockets <= 0) || (atkMode === 'chami' && p.chami <= 0)) setAtkMode('drink');
   modeBtn('rocket').classList.toggle('empty', p.rockets <= 0 || p.lv < ROCKET.lv); $('mRocket').textContent = p.lv < ROCKET.lv ? 'Lv3' : `×${p.rockets}`;
-  modeBtn('chami').classList.toggle('empty', false); modeBtn('chami').classList.toggle('ready', cRdy && atkMode !== 'chami'); $('mChami').textContent = p.pump > 0 ? 'バーベル' : 'ポール';
-  const ico = id === 'champagne' ? '🎉' : id === 'tequila' ? '🔴' : id === 'highball' ? '🔵' : '🏋️';
+  modeBtn('chami').classList.toggle('empty', false); modeBtn('chami').classList.toggle('ready', cRdy && atkMode !== 'chami'); $('mChami').textContent = p.pump > 0 ? (STAGE.style === 'arena' ? '強ポール' : 'バーベル') : 'ポール'; if (G.ui.wstyle !== STAGE.style) { G.ui.wstyle = STAGE.style; const ar = STAGE.style === 'arena'; $('mRocketIco').textContent = ar ? '🍯' : '🥏'; $('mDrinkTxt').textContent = ar ? '投げる' : 'ダンベル'; };
+  const ico = STAGE.style === 'arena' ? (id === 'champagne' ? '🌫️' : id === 'tequila' ? ['🟡', '🔴', '🟢', '🔵', '⚫'][clamp(p.lv, 1, 5) - 1] : id === 'highball' ? '🪵' : '🧽') : id === 'champagne' ? '🎉' : id === 'tequila' ? '🔴' : id === 'highball' ? '🔵' : '🏋️';
   $('mDrinkIco').textContent = ico;
   if (atkMode === 'chami') { $('fireIco').textContent = '💥'; $('fireTxt').textContent = cRdy ? 'たたく!' : '近づいて'; }
   else if (atkMode === 'rocket') { $('fireIco').textContent = '🥏'; $('fireTxt').textContent = '投げる'; }
@@ -1561,10 +1621,11 @@ function applyEnv(hour, dt) {
   // 屋内:いつも明るい。停電のときだけ暗くなる
   const k = G_DIMMER.k;
   // FIT PLACE 風:全体は少し薄暗く、ライン照明と間接照明が目立つ
-  HEMI.intensity = lerp(1.35, 0.3, k); AMB.intensity = lerp(0.32, 0.06, k); SUN.intensity = lerp(0.55, 0.1, k);
-  HEMI.color.setHex(0xfff0dc).lerp(new THREE.Color(0xff6a4a), k * 0.6); HEMI.groundColor.setHex(0x3a3530);
-  scene.fog.near = lerp(70, 20, k); scene.fog.far = lerp(190, 60, k);
-  scene.background.setHex(0x0b0c0e); scene.fog.color.setHex(0x0e0f12);
+  const E = STAGE.env;
+  HEMI.intensity = lerp(E.hemi, 0.3, k); AMB.intensity = lerp(E.amb, 0.06, k); SUN.intensity = lerp(E.sun, 0.1, k);
+  HEMI.color.setHex(E.hc).lerp(new THREE.Color(0xff6a4a), k * 0.6); HEMI.groundColor.setHex(0x3a3530);
+  scene.fog.near = lerp(E.near, 20, k); scene.fog.far = lerp(E.far, 60, k);
+  scene.background.setHex(E.bg); scene.fog.color.setHex(E.fog);
   RAIN.visible = false;
 }
 const RAIN = (() => {
@@ -1602,12 +1663,12 @@ addEventListener('resize', resize); resize();
 
 function step(dt) {
   if (G.mode === 'play' && G.fighters.length) {
-    updateGym(dt, G.t, G.event);
+    STAGE.update(dt, G.t, G.event);
     if (NET.role === 'guest') guestStep(dt);
     else { const cmd = buildLocalCmd(dt); hostStep(dt, cmd); if (NET.role === 'host') hostBroadcast(dt); }
     for (const f of G.fighters) updateVisual(f, dt);
     updateHotelVisuals(G.t);
-    updateFx(dt); applyEnv(G.clock, dt); updateRain(dt);
+    updateFx(dt); updateClouds(dt); updateHoney(dt); applyEnv(G.clock, dt); updateRain(dt);
     BGM.mode = G.lastOrder ? 'lo' : 'play';
     uiTick();
     if (G.resultT > 0) { G.resultT -= dt; if (G.resultT <= 0 && !G.spectating) showResult(); }
@@ -1616,8 +1677,8 @@ function step(dt) {
   } else if (G.mode === 'title') {
     titleT += dt;
     const a = titleT * 0.12;
-    camera.position.set(65.5 + Math.sin(a) * 5, 7.5, 50); camera.lookAt(65.5 + Math.sin(a * 0.7) * 8, 2.2, 14);
-    updateGym(dt, titleT, null);
+    STAGE.titleCam(a);
+    STAGE.update(dt, titleT, null);
     updateHotelVisuals(titleT);
     updateFx(dt); applyEnv(G.clock, dt); BGM.mode = 'title';
   }
@@ -1634,7 +1695,7 @@ requestAnimationFrame(loop);
 setInterval(() => {
   if (NET.role === 'host' && G.mode === 'play' && document.hidden) { const cmd = buildLocalCmd(0.05); hostStep(0.05, cmd); hostBroadcast(0.05); }
 }, 50);
-Object.assign(G, { step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, TRAINS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
+Object.assign(G, { CLOUDS, HONEY, step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, TRAINS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
 
 // ---------------------------------------------------------------------
 //  画面のボタン
@@ -1648,7 +1709,7 @@ try { const v = localStorage.getItem('marena.stage'); if (v && (v === 'random' |
 const syncStageSeg = () => document.querySelectorAll('.stageseg button').forEach((x) => x.classList.toggle('on', x.dataset.s === G.pickStage));
 syncStageSeg();
 document.querySelectorAll('.stageseg button').forEach((b) => b.addEventListener('click', () => {
-  G.pickStage = b.dataset.s; syncStageSeg(); try { localStorage.setItem('marena.stage', G.pickStage); } catch (e) {}
+  G.pickStage = b.dataset.s; syncStageSeg(); if (G.mode === 'title') setStage(STAGES[G.pickStage] ? G.pickStage : 'gym'); try { localStorage.setItem('marena.stage', G.pickStage); } catch (e) {}
 }));
 function goTitle() {
   G.paused = false; $('pause').classList.add('hidden');

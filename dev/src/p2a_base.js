@@ -10,7 +10,10 @@ const inRect = (x, z, r, pad = 0) => x > r.x0 - pad && x < r.x1 + pad && z > r.z
 // ---------------------------------------------------------------------
 const VOLS = [], GRID = new Map(), CELL = 8, EMPTY = [];
 const gk = (i, j) => i * 1000 + j;
+// ステージを別の場所(x方向にずらした所)に作るときのずれ。見た目はステージの入れ物ごとずらし、当たり判定はここで足す
+let VOX = 0;
 function addVol(x0, x1, z0, z1, top, y0 = 0, tag = '') {
+  if (VOX) { x0 += VOX; x1 += VOX; if (typeof top === 'function') { const f = top, o = VOX; top = (x, z) => f(x - o, z); } }
   const v = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top, y0, tag, stamp: 0 };
   VOLS.push(v);
   for (let i = Math.floor(v.x0 / CELL); i <= Math.floor(v.x1 / CELL); i++) for (let j = Math.floor(v.z0 / CELL); j <= Math.floor(v.z1 / CELL); j++) {

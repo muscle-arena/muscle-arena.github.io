@@ -106,7 +106,9 @@ const LOGO_T = canvasTex(1024, 256, (g) => {
 // ---------------- 置く道具 ----------------
 const BX = (x0, x1, y0, y1, z0, z1, col, key = 'gym') => box(key, x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, col);
 const VOL = (x0, x1, z0, z1, y0, y1, tag = 'bldg') => addVol(x0, x1, z0, z1, y1, y0, tag);
-const radarAdd = (x0, x1, z0, z1, y0) => G2R.solid[floorOf(y0 + 0.5)].push({ x0, x1, z0, z1 });
+// レーダーの間取り:今作っているステージの入れ物に入れる(座標はステージの中の座標)
+let RADAR = { r: G2R, fl: floorOf };
+const radarAdd = (x0, x1, z0, z1, y0) => RADAR.r.solid[RADAR.fl(y0 + 0.5)].push({ x0, x1, z0, z1 });
 function wallZ(x, z0, z1, y0, y1, opens = [], t = 0.35, col = COLOR.wall) {
   let cur = z0;
   for (const [a, b, h] of [...opens].sort((p, q) => p[0] - q[0])) { if (a > cur) { BX(x - t / 2, x + t / 2, y0, y1, cur, a, col); VOL(x - t / 2, x + t / 2, cur, a, y0, y1); radarAdd(x - t / 2, x + t / 2, cur, a, y0); } BX(x - t / 2, x + t / 2, y0 + h, y1, a, b, col); VOL(x - t / 2, x + t / 2, a, b, y0 + h, y1); cur = b; }
@@ -147,7 +149,7 @@ function footprint(lx0, lx1, lz0, lz1, h, tag = 'machine') {
 }
 const LABEL_Q = [];
 function labelAt(name, lx, ly, lz, w = 0.9, face = 1) { label(name); const [x, y, z] = W(lx, ly, lz); LABEL_Q.push([name, x, y, z, Math.sin(O.ry) * face, Math.cos(O.ry) * face, w * K]); }
-function trainSpot(name, stat, lx, lz, col = 0xf5c400) { const [x, y, z] = W(lx, 0, lz); TRAINS.push({ name, stat, zx: x, zz: z, zy: O.y, closed: 0, col, r: 0.85, beamH: 1.0, beamOp: 0.04 }); }
+function trainSpot(name, stat, lx, lz, col = 0xf5c400) { const [x, y, z] = W(lx, 0, lz); TRAINS.push({ name, stat, zx: x + VOX, zz: z, zy: O.y, closed: 0, col, r: 0.85, beamH: 1.0, beamOp: 0.04 }); }
 // 部位 → パワーアップの種類
 const STAT_OF = { chest: 'power', shoulder: 'power', arm: 'power', back: 'range', leg: 'speed', core: 'def', cardio: 'regen' };
 
@@ -333,7 +335,7 @@ function stairs(S) {
     VOL(x - 0.12, x + 0.12, za, zc, y1 - 0.3, y1 + 1.4, 'rail');
   }
   BX(S.x0 - 0.12, S.x1 + 0.12, y1, y1 + 1.15, S.zb - 0.05, S.zb + 0.05, 0xbfe6ff, 'glassWall'); VOL(S.x0 - 0.12, S.x1 + 0.12, S.zb - 0.08, S.zb + 0.08, y1 - 0.3, y1 + 1.4, 'rail');
-  for (const fl of [floorOf(y0 + 0.5), floorOf(y1 + 0.5)]) G2R.stairs[fl].push({ x0: S.x0, x1: S.x1, z0: za, z1: zc });
+  for (const fl of [RADAR.fl(y0 + 0.5), RADAR.fl(y1 + 0.5)]) RADAR.r.stairs[fl].push({ x0: S.x0, x1: S.x1, z0: za, z1: zc });
 }
 const holeOf = (S) => ({ x0: S.x0, x1: S.x1, z0: Math.min(S.zb, S.zt), z1: Math.max(S.zb, S.zt) });
 
@@ -346,7 +348,7 @@ function secretDoor(look, ax, c, a0, a1, y0, h, dir = 1, t = 0.3) {
   const geo = ax === 'x' ? new THREE.BoxGeometry(w, h, t) : new THREE.BoxGeometry(t, h, w);
   geo.translate(ax === 'x' ? w / 2 : 0, h / 2, ax === 'x' ? 0 : w / 2);
   piv.add(new THREE.Mesh(geo, SD_MAT[look])); scene.add(piv);
-  const d = { ax, c, a0, a1, y0, h, piv, k: 0, hold: 0, dir, found: false, cx: ax === 'x' ? (a0 + a1) / 2 : c, cz: ax === 'x' ? c : (a0 + a1) / 2, lastT: 0 };
+  const d = { ax, c, a0, a1, y0, h, piv, k: 0, hold: 0, dir, found: false, cx: (ax === 'x' ? (a0 + a1) / 2 : c) + VOX, cz: ax === 'x' ? c : (a0 + a1) / 2, lastT: 0 };
   const x0 = ax === 'x' ? a0 : c - t / 2, x1 = ax === 'x' ? a1 : c + t / 2, z0 = ax === 'x' ? c - t / 2 : a0, z1 = ax === 'x' ? c + t / 2 : a1;
   addVol(x0, x1, z0, z1, () => (d.k > 0.55 ? -99 : y0 + h), y0, 'sdoor');
   radarAdd(x0, x1, z0, z1, y0);
@@ -751,7 +753,7 @@ HOTELS.push(
   { name: '給水所', zx: 89, zz: 36.5, zy: B1, sign: { x: 89, y: B1 + 2.0, z: 34.85, ry: 0 }, stage: 'gym', closed: 0, col: 0x4fd8ff },
 );
 for (const h of HOTELS) { h.nx = 0; h.nz = 1; buildHotelVisual(h); }
-buildTrainVisuals();
+buildTrainVisuals(TRAINS.slice());
 
 // ----- まとめて描く -----
 {
