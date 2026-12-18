@@ -1,5 +1,5 @@
 // =====================================================================
-//  ステージ:ジム「MUSCLE ARENA」  地下1階〜2階。1単位 ≒ 0.8m(人の身長 ≒ 2.2単位)
+//  ステージ:ジム「ジャイアントジム(GIANT GYM)」  地下1階〜2階。1単位 ≒ 0.8m(人の身長 ≒ 2.2単位)
 //  内装は FIT PLACE24 風(黒が基調・木目・黄色のアクセント・一直線のライン照明と間接照明で少し薄暗い)
 //  部屋とマシンの配置はゴールドジム風。マシンは実物の約1.6倍。
 //  通路:太い通路(明るいグレーの床+黄色の線)と、マシンの間の狭い通路をはっきり分ける
@@ -82,7 +82,7 @@ const VEND_T = canvasTex(128, 256, (g) => { g.fillStyle = '#d8342c'; g.fillRect(
 const SHOE_T = repT(canvasTex(128, 128, (g) => { g.fillStyle = '#6e4c2e'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = '#2a1d10'; g.fillRect(i * 32 + 3, j * 32 + 3, 26, 26); if ((i + j) % 3) { g.fillStyle = ['#e9e9e6', '#2f6fd8', '#d8342c', '#111'][(i * 4 + j) % 4]; g.fillRect(i * 32 + 6, j * 32 + 18, 20, 8); } g.fillStyle = '#c9cfd8'; g.fillRect(i * 32 + 13, j * 32 + 5, 6, 3); } }));
 const ADOOR_T = canvasTex(128, 64, (g) => { g.clearRect(0, 0, 128, 64); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(64, 32, 30, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1f6fd0'; g.font = '900 15px sans-serif'; g.textAlign = 'center'; g.fillText('自動ドア', 64, 30); g.font = '700 8px sans-serif'; g.fillText('AUTOMATIC DOOR', 64, 44); });
 const HAZARD_T = repT(canvasTex(64, 64, (g) => { g.fillStyle = '#111'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#f5c400'; for (let k = -2; k < 4; k++) { g.beginPath(); g.moveTo(k * 32, 64); g.lineTo(k * 32 + 16, 64); g.lineTo(k * 32 + 80, 0); g.lineTo(k * 32 + 64, 0); g.fill(); } }));
-const SIGNS = [['MUSCLE ARENA', '#f5c400'], ['FRONT / PROTEIN BAR', '#ffffff'], ['LOCKER & BATH', '#ffffff'], ['STUDIO', '#ffffff'], ['TOILET', '#9ad8ff'],
+const SIGNS = [['GIANT GYM', '#f5c400'], ['FRONT / PROTEIN BAR', '#ffffff'], ['LOCKER & BATH', '#ffffff'], ['STUDIO', '#ffffff'], ['TOILET', '#9ad8ff'],
   ['TANNING', '#ffb070'], ['STAFF ONLY', '#ff6a5a'], ['FREE WEIGHT', '#f5c400'], ['MACHINE', '#ffffff'], ['CARDIO', '#9dffb0'], ['STRETCH', '#9ad8ff'],
   ['2F ↑', '#f5c400'], ['B1 RACE ZONE ↓', '#f5c400'], ['NO PAIN NO GAIN', '#ffffff'], ['PLATE LOADED', '#f5c400'], ['PRO SHOP', '#ffffff'],
   ['HYBRID RACE ZONE', '#f5c400'], ['START / FINISH', '#ffffff'], ['TRANSITION ZONE', '#f5c400'], ['1 LAP = トラック1周', '#ffffff'], ['STATION 1-8', '#f5c400'], ['WALL BALLS', '#ffffff'],
@@ -100,7 +100,7 @@ const sign = (name, w, x, y, z, nx, nz) => { const k = SIGNI[name]; quad('gSign'
 const LOGO_T = canvasTex(1024, 256, (g) => {
   g.fillStyle = '#0e0f11'; g.fillRect(0, 0, 1024, 256);
   g.fillStyle = '#f5c400'; g.fillRect(60, 118, 150, 20); g.fillRect(44, 86, 22, 84); g.fillRect(204, 86, 22, 84); g.fillRect(24, 100, 16, 56); g.fillRect(230, 100, 16, 56);
-  g.fillStyle = '#ffffff'; g.font = '900 108px "Futura","Avenir Next",Arial,sans-serif'; g.textBaseline = 'middle'; g.fillText('MUSCLE', 290, 86); g.fillStyle = '#f5c400'; g.fillText('ARENA', 290, 190);
+  g.fillStyle = '#ffffff'; g.font = '900 108px "Futura","Avenir Next",Arial,sans-serif'; g.textBaseline = 'middle'; g.fillText('GIANT', 290, 86); g.fillStyle = '#f5c400'; g.fillText('GYM', 290, 190);
 });
 
 // ---------------- 置く道具 ----------------

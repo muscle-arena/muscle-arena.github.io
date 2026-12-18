@@ -1,5 +1,5 @@
 // =====================================================================
-//  ステージ2:ジム「HEIGHTS GYM」
+//  ステージ2:ジム「ホワイトジム(WHITE GYM)」
 //  モデル:表参道の商業ビルの地下にある、ファッションブランドが作った小さな高級ジム(LYFT GYM)。
 //  実物は約400㎡・1フロアだが、ゲームでは今のジムと同じ広さ(96×64)を地下3フロアに広げる。
 //  内装:グレーのコンクリートとステンレス、白い光の線。マシンはすべて黒(差し色はシルバー)。
@@ -90,7 +90,7 @@ const L_LOGO_T = canvasTex(1024, 256, (g) => {
   g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, 1024, 256);
   g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(70, 190); g.lineTo(140, 60); g.lineTo(210, 190); g.lineTo(178, 190); g.lineTo(140, 118); g.lineTo(102, 190); g.fill();
   g.fillRect(124, 150, 32, 40);
-  g.textBaseline = 'middle'; g.font = '300 124px "Futura","Avenir Next",Arial,sans-serif'; g.fillText('HEIGHTS', 250, 128);
+  g.textBaseline = 'middle'; g.font = '300 124px "Futura","Avenir Next",Arial,sans-serif'; g.fillText('WHITE', 250, 128);
   g.font = '900 40px "Futura","Avenir Next",Arial,sans-serif'; g.fillStyle = '#c9cfd8'; g.fillText('G Y M   ·   T O K Y O', 258, 214);
 });
 const L_STACK_T = canvasTex(64, 256, (g) => {
@@ -120,7 +120,7 @@ const L_TARGET_T = canvasTex(128, 128, (g) => {
 });
 const L_SHUT_T = repT(canvasTex(64, 64, (g) => { g.fillStyle = '#a7acb3'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 8; i++) { g.fillStyle = '#7c8188'; g.fillRect(0, i * 8, 64, 2); g.fillStyle = '#c4c8ce'; g.fillRect(0, i * 8 + 2, 64, 1); } }));
 const L_SCREEN_T = canvasTex(128, 64, (g) => { g.fillStyle = '#05070a'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#ffffff'; g.fillRect(6, 6, 116, 4); g.fillStyle = '#9ad8ff'; g.font = '900 20px sans-serif'; g.fillText('10.5km/h', 10, 40); });
-const L_SIGNS = [['HEIGHTS GYM', '#ffffff'], ['RECEPTION', '#ffffff'], ['SMOOTHIE BAR', '#ffffff'], ['APPAREL SHOP', '#ffffff'], ['FITTING ROOM', '#c9cfd8'], ['LOCKER ROOM', '#ffffff'],
+const L_SIGNS = [['WHITE GYM', '#ffffff'], ['RECEPTION', '#ffffff'], ['SMOOTHIE BAR', '#ffffff'], ['APPAREL SHOP', '#ffffff'], ['FITTING ROOM', '#c9cfd8'], ['LOCKER ROOM', '#ffffff'],
   ['POWDER ROOM', '#ffd6e4'], ['SHOWER', '#bfe6ff'], ['TOILET', '#bfe6ff'], ['CARDIO', '#ffffff'], ['ELEVATOR', '#ffffff'], ['B1 ↑', '#ffffff'], ['B2 ↓', '#ffffff'], ['B3 ↓', '#ffffff'], ['B2 ↑', '#ffffff'],
   ['MACHINE AREA', '#ffffff'], ['FREE WEIGHT', '#ffffff'], ['FUNCTIONAL', '#ffffff'], ['STRETCH', '#ffffff'], ['ABS CORNER', '#ffffff'], ['STAFF ONLY', '#ff8a7a'], ['STOCK ROOM', '#ff8a7a'],
   ['JAPAN FIRST SHOWROOM', '#ffffff'], ['14 COUNTRIES / 50+ MACHINES', '#ffffff'], ['RENTAL WEAR & SHOES', '#ffffff'], ['B1F  MALL', '#ffffff'], ['WATER', '#bfe6ff'], ['MACHINE ROOM', '#ff8a7a'], ['FREIGHT LIFT', '#ffd21f'],
@@ -731,7 +731,7 @@ function lyftOnFx(ev) {
   if (typeof G !== 'undefined' && G.me && Math.abs(G.me.pos.y - LY2) < 3 && Math.hypot(G.me.pos.x - LX - 10, G.me.pos.z - 14) < 30) { banner(ev.i === G.myIdx ? '🎯 的に命中!<small>ショールームのシャッターが20秒だけ開く</small>' : '🎯 シャッターが開いた!<small>日本初上陸マシンのショールーム</small>', 1.8); SFX.beep(780); }
 }
 const LYFT_STAGE = {
-  name: 'HEIGHTS GYM', sub: '地下1階〜3階のおしゃれジム',
+  name: 'ホワイトジム', sub: '地下1階〜3階のおしゃれジム',
   bound: { x0: LX - 1, x1: LX + LW + 1, z0: -1, z1: LD + 1 },
   spawns: L_SPAWNS,
   events: ['happy', 'champ', 'king', 'tequila', 'full', 'night', 'protein', 'pump'],

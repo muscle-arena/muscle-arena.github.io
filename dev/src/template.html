@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#16171b">
 <title>MUSCLE ARENA|ジムでダンベルを投げ合うバトル</title>
-<meta name="description" content="3階建ての巨大ジムでダンベルやプレートを投げ合う、ブラウザですぐ遊べる3Dバトル。マシンで筋トレして重いダンベルを持てるようになり、最後の1人を目指そう。登録なし・無料。CPU対戦と最大4人の通信対戦。">
+<meta name="description" content="大きなジム・地下のジム・八角形のジムの3つのステージで、ダンベルやプレートを投げ合う、ブラウザですぐ遊べる3Dバトル。マシンで筋トレして重いダンベルを持てるようになり、最後の1人を目指そう。登録なし・無料。CPU対戦と最大4人の通信対戦。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://muscle-arena.github.io/">
 <meta property="og:image" content="https://muscle-arena.github.io/og.png">
 <link rel="canonical" href="https://muscle-arena.github.io/">
 <meta property="og:title" content="MUSCLE ARENA|ジムでダンベルを投げ合うバトル">
-<meta property="og:description" content="3階建ての巨大ジムでダンベルを投げ合う3Dバトル。登録なし・無料・ブラウザですぐ遊べる。">
+<meta property="og:description" content="3つのジムでダンベルを投げ合う3Dバトル。登録なし・無料・ブラウザですぐ遊べる。">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2316171b'/%3E%3Crect x='22' y='44' width='56' height='12' fill='%23f5c400'/%3E%3Crect x='14' y='28' width='14' height='44' rx='3' fill='%23f5c400'/%3E%3Crect x='72' y='28' width='14' height='44' rx='3' fill='%23f5c400'/%3E%3C/svg%3E">
-<meta name="claude:search" content="ジムの中でダンベルやプレートを投げ合う3人称シューティングゲーム。地下1階〜2階の巨大ジムを走り回り、マシンの前で筋トレして筋力を上げ、重いダンベルを持てるようにしながら最後の1人を目指す。CPU対戦と、部屋番号でつなぐ最大4人の通信対戦ができる。">
+<meta name="claude:search" content="ジムの中でダンベルやプレートを投げ合う3人称シューティングゲーム。3つのジム(ステージは毎回ランダム)を走り回り、マシンの前で筋トレして筋力を上げ、重いダンベルを持てるようにしながら最後の1人を目指す。CPU対戦と、部屋番号でつなぐ最大4人の通信対戦ができる。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#16171b;color:#fff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","M PLUS Rounded 1c","Noto Sans JP","Yu Gothic",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
@@ -175,18 +175,12 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
   <div class="card">
     <div class="logo">GYM BATTLE</div>
     <h1>MUSCLE<br>ARENA</h1>
-    <div class="sub">2つのジムで投げ合い、最後まで立っていた人の勝ち!</div>
+    <div class="sub">毎回ランダムに選ばれるジムで投げ合い、最後まで立っていた人の勝ち!</div>
     <div style="font-size:13px;font-weight:800;text-align:left">CPUの強さ</div>
     <div class="seg diffseg">
       <button data-d="easy">やさしい</button>
       <button data-d="normal" class="on">ふつう</button>
       <button data-d="hard">つよい</button>
-    </div>
-    <div style="font-size:13px;font-weight:800;text-align:left">ステージ</div>
-    <div class="seg stageseg">
-      <button data-s="gym">🏋️ 巨大ジム</button>
-      <button data-s="lyft">🛗 地下ジム</button>
-      <button data-s="random" class="on">🎲 おまかせ</button>
     </div>
     <button class="btn" id="start">ひとりで対戦(CPU×9)</button>
     <button class="btn ghost" id="titleBgm">🎵 BGM:オン</button>
@@ -202,8 +196,11 @@ h1{margin:4px 0 2px;font-size:38px;line-height:1.1;font-weight:900;color:#ffd24d
       <b>落ちているもの</b><br>10kg/30kgダンベル/1kg×5/20kgプレート/🥤プロテイン(しばらく疲れにくい)/🧃スポドリ(疲労回復)<br>
       <b>休憩所</b><br>青い円に入ると3秒休憩して疲労度が0%に(プロテインバー・シャワールーム・スムージーバー・ストレッチエリア・給水所など)。使うとしばらく使用中になる。<br>
       <b>レーダー</b><br>相手の位置は、自分のまわりの円に入ったときだけ分かる。今いる階の間取りが映る。<br>
-      <b>🛗 地下ジム(HEIGHTS GYM)</b><br>おしゃれな地下3階のジム。地下1階はビルの通路・光のトンネルの入口・スムージーバー・アパレルショップ、地下2階は世界中から集めた黒いマシン、地下3階はフリーウエイトと人工芝。エレベーターは自動で各階に止まる(扉が開いた瞬間に待ち伏せされるかも)。トレッドミルのベルトに乗ると後ろへ流される。試着室・的・荷物用リフトに秘密がある…?<br>
-      <b>🚪 隠し扉・隠し通路</b><br>巨大ジムには近づくと開く鏡や壁がある。裏の通路、隠し部屋(重いダンベルやプレートが湧く)、ほかの階へのワープを探そう。<br>
+      <b>🎲 ステージ</b><br>試合ごとに3つのジムからランダムに選ばれる。<br>
+      <b>🏋️ ジャイアントジム</b><br>地下1階〜2階の巨大なジム。大きなマシンが並び、地下にはトレーニングエリア。近づくと開く鏡や壁、はしご、ワープなどの隠し通路がある。<br>
+      <b>🛗 ホワイトジム</b><br>おしゃれな地下3階のジム。地下1階はビルの通路・光のトンネルの入口・スムージーバー・アパレルショップ、地下2階は世界中から集めた黒いマシン、地下3階はフリーウエイトと人工芝。エレベーターは自動で各階に止まる(扉が開いた瞬間に待ち伏せされるかも)。トレッドミルのベルトに乗ると後ろへ流される。試着室・的・荷物用リフトに秘密がある…?<br>
+      <b>🟪 エブリデイフィットネス</b><br>リングのような八角形の2階建てジム。真ん中は吹き抜けで、階段は真っ直ぐ上がって踊り場で左右に分かれる。受付の裏の隠し階段と南の奥のエレベーターでも2階へ行ける。2階から投げると遠くまで届き、ときどき重いダンベルが届く。外の非常階段から屋上にも出られる。屋上のセキュリティキーや、床の秘密を探そう。<br>
+      <b>🚪 隠し扉・隠し通路</b><br>ジャイアントジムには近づくと開く鏡や壁がある。裏の通路、隠し部屋(重いダンベルやプレートが湧く)、ほかの階へのワープを探そう。<br>
       <b>イベント</b><br>約1分ごと:🏋️ダンベル大放出/🎉1kgダンベル祭り/👑ジム王決定戦/📦30kgダンベル入荷/🧹清掃タイム/🔦停電/🥤プロテイン配布/💪パンプアップタイム<br>
       <b>追い込みタイム</b><br>3分で開始。休憩所は使えなくなり、全員がどんどん疲れていく。
     </div>

@@ -231,7 +231,7 @@ function applyFx(ev) {
 // ---------------------------------------------------------------------
 const STAGES = {
   gym: {
-    name: 'MUSCLE ARENA', sub: '地下1階〜2階の巨大ジム',
+    name: 'ジャイアントジム', sub: '地下1階〜2階の巨大ジム',
     bound: { x0: -1, x1: GW + 1, z0: -1, z1: GD + 1 },
     spawns: G_SPAWNS,
     events: ['happy', 'champ', 'king', 'tequila', 'full', 'night', 'protein', 'pump'],
@@ -249,6 +249,7 @@ const STAGES = {
     env: { hemi: 1.35, amb: 0.32, sun: 0.55, bg: 0x0b0c0e, fog: 0x0e0f12, hc: 0xfff0dc, near: 70, far: 190 },
   },
   lyft: LYFT_STAGE,
+  oct: OCT_STAGE,
 };
 const STAGE_IDS = Object.keys(STAGES);
 let STAGE = STAGES.gym;
@@ -427,7 +428,7 @@ function throwDrink(f, target) {
   let dx = target.x - ox, dy = target.y - oy, dz = target.z - oz;
   let L = Math.hypot(dx, dy, dz);
   if (L < 0.5) { dx = Math.sin(f.yaw); dz = Math.cos(f.yaw); dy = 0; L = 1; }
-  const rng = D.range * (f.buffs.range > 0 ? 1.25 : 1);
+  const rng = D.range * (f.buffs.range > 0 ? 1.25 : 1) * (STAGE.rangeMul ? STAGE.rangeMul(f) : 1);
   if (L > rng) { const s = rng / L; dx *= s; dy *= s; dz *= s; L = rng; }
   f.cd = D.cd * (f.ctrl === 'cpu' ? DIFF[G.diff].cdMul : 1) * (G.event.id === 'happy' ? 0.7 : 1);
   const tt = Math.max(0.12, L / (D.speed * (f.buffs.range > 0 ? 1.2 : 1)));
@@ -1697,7 +1698,7 @@ requestAnimationFrame(loop);
 setInterval(() => {
   if (NET.role === 'host' && G.mode === 'play' && document.hidden) { const cmd = buildLocalCmd(0.05); hostStep(0.05, cmd); hostBroadcast(0.05); }
 }, 50);
-Object.assign(G, { CLOUDS, HONEY, throwDrink, step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, TRAINS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
+Object.assign(G, { CLOUDS, HONEY, throwDrink, volsIn, topAt, scene, STAGE_ROOTS, step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, TRAINS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
 
 // ---------------------------------------------------------------------
 //  画面のボタン
@@ -1707,7 +1708,7 @@ document.querySelectorAll('.diffseg button').forEach((b) => b.addEventListener('
   document.querySelectorAll('.diffseg button').forEach((x) => x.classList.toggle('on', x.dataset.d === G.diff));
 }));
 G.pickStage = 'random';
-try { const v = localStorage.getItem('marena.stage'); if (v && (v === 'random' || STAGES[v])) G.pickStage = v; } catch (e) {}
+// ステージはいつもランダム(選ぶボタンはなし)
 const syncStageSeg = () => document.querySelectorAll('.stageseg button').forEach((x) => x.classList.toggle('on', x.dataset.s === G.pickStage));
 syncStageSeg();
 document.querySelectorAll('.stageseg button').forEach((b) => b.addEventListener('click', () => {
