@@ -64,6 +64,8 @@ const O_PURP_T = repT(canvasTex(128, 128, (g) => { const gr = g.createLinearGrad
 const O_WFLOOR_T = repT(canvasTex(256, 256, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = ['#d8c6a8', '#cfbb9b', '#dccbae', '#c9b594'][i % 4]; g.fillRect(0, i * 32, 256, 31); } for (let k = 0; k < 200; k++) { g.fillStyle = 'rgba(120,90,50,.1)'; g.fillRect(srand() * 256, srand() * 256, 40 + srand() * 60, 1); } }));
 const O_SLATE_T = repT(canvasTex(128, 128, (g) => { g.fillStyle = '#2e3034'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#3a3c41'; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) g.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); for (let k = 0; k < 500; k++) { g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(srand() * 128, srand() * 128, 2, 2); } }));
 const O_ASPH_T = repT(canvasTex(256, 256, (g) => { g.fillStyle = '#3a3b40'; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 3000; k++) { g.fillStyle = k % 2 ? 'rgba(100,100,106,.5)' : 'rgba(30,30,34,.5)'; g.fillRect(srand() * 256, srand() * 256, 2, 2); } }));
+const O_GRASS_T = repT(canvasTex(256, 256, (g) => { g.fillStyle = '#3f6a34'; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 4000; k++) { g.fillStyle = ['rgba(90,140,70,.55)', 'rgba(40,80,35,.55)', 'rgba(120,160,80,.35)'][k % 3]; g.fillRect(srand() * 256, srand() * 256, 1.5, 3); } }));
+const O_WALK_T = repT(canvasTex(128, 128, (g) => { g.fillStyle = '#b4b3ae'; g.fillRect(0, 0, 128, 128); for (let k = 0; k < 900; k++) { g.fillStyle = k % 2 ? 'rgba(200,199,194,.5)' : 'rgba(140,139,134,.4)'; g.fillRect(srand() * 128, srand() * 128, 2, 2); } g.strokeStyle = 'rgba(90,90,88,.6)'; g.lineWidth = 2; g.strokeRect(0, 0, 128, 128); }));
 const O_ROOF_T = repT(canvasTex(128, 128, (g) => { g.fillStyle = '#5a5c62'; g.fillRect(0, 0, 128, 128); for (let k = 0; k < 900; k++) { g.fillStyle = k % 2 ? 'rgba(130,132,140,.4)' : 'rgba(50,52,56,.4)'; g.fillRect(srand() * 128, srand() * 128, 2, 2); } g.strokeStyle = 'rgba(40,40,44,.6)'; g.strokeRect(0, 0, 128, 128); }));
 const O_CEIL_T = repT(canvasTex(256, 256, (g) => { g.fillStyle = '#16171a'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#26272b'; for (let i = 0; i < 4; i++) g.fillRect(i * 64 + 30, 0, 5, 256); g.fillStyle = '#2e2f34'; g.fillRect(0, 124, 256, 8); }));
 const O_CEIL2_T = repT(canvasTex(256, 256, (g) => { g.fillStyle = '#3a3b3f'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#45464b'; g.fillRect(0, 0, 256, 2); g.fillRect(0, 0, 2, 256); }));
@@ -93,7 +95,7 @@ const O_SHELF_T = repT(canvasTex(128, 128, (g) => { g.fillStyle = '#d6b88c'; g.f
 const O_SIGNS = [['EVERYDAY FITNESS 24', '#ffffff'], ['ENTRANCE', '#ffffff'], ['OFFICE / STAFF ROOM', '#ff8a7a'], ['LOCKER ROOM', '#ffffff'], ['SHOWER', '#bfe6ff'], ['TOILET', '#bfe6ff'], ['POWDER ROOM', '#ffffff'],
   ['CARDIO', '#ffffff'], ['WEIGHT STACK  UPPER BODY', '#ffffff'], ['WEIGHT STACK  LOWER BODY', '#ffffff'], ['FUNCTIONAL AREA', '#b48cff'], ['STRETCH AREA', '#ffffff'], ['HYDROGEN WATER', '#bfe6ff'],
   ['PLATE LOADED  LOWER BODY', '#ffffff'], ['PLATE LOADED  UPPER BODY', '#ffffff'], ['SMITH MACHINE', '#ffffff'], ['POWER RACK', '#ffffff'], ['DUMBBELL', '#ffffff'], ['2F ↑', '#b48cff'], ['1F ↓', '#b48cff'],
-  ['EMERGENCY EXIT', '#9dffb0'], ['LADIES AREA', '#ffc6dc'], ['TANNING', '#ffd27a'], ['FREE LOCKER', '#ffffff'], ['PARKING', '#ffffff'], ['ROOF', '#ffffff'], ['SECRET RING', '#b48cff'], ['SLED LANE', '#ffffff'], ['OFFICIAL TRAINING CENTER', '#ffffff'], ['ELEVATOR', '#ffffff'], ['RECEPTION', '#ffffff'], ['LOUNGE', '#ffffff'], ['PRIVATE', '#ffffff'], ['SHOWER 01', '#bfe6ff'], ['SHOWER 02', '#bfe6ff'], ['SHOWER 03', '#bfe6ff'], ['CHANGING ROOM', '#ffffff']];
+  ['EMERGENCY EXIT', '#9dffb0'], ['LADIES AREA', '#ffc6dc'], ['TANNING', '#ffd27a'], ['FREE LOCKER', '#ffffff'], ['PARKING', '#ffffff'], ['ROOF', '#ffffff'], ['SECRET RING', '#b48cff'], ['SLED LANE', '#ffffff'], ['OFFICIAL TRAINING CENTER', '#ffffff'], ['ELEVATOR', '#ffffff'], ['RECEPTION', '#ffffff'], ['LOUNGE', '#ffffff'], ['PRIVATE', '#ffffff'], ['SHOWER 01', '#bfe6ff'], ['SHOWER 02', '#bfe6ff'], ['SHOWER 03', '#bfe6ff'], ['CHANGING ROOM', '#ffffff'], ['OPEN 24 HOURS', '#b48cff'], ['BICYCLE PARKING', '#ffffff'], ['MEMBERS PARKING', '#ffffff'], ['KEY ENTRY', '#bfe6ff']];
 const OSN = O_SIGNS.length, OSIGNI = Object.fromEntries(O_SIGNS.map((s, i) => [s[0], i]));
 const O_SIGN_T = canvasTex(1024, 96 * OSN, (g) => { O_SIGNS.forEach(([t, c], k) => { const y = k * 96; g.fillStyle = '#0d0d10'; g.fillRect(0, y, 1024, 96); g.fillStyle = '#6b2fb3'; g.fillRect(0, y + 90, 1024, 6); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; fitText(g, t, 512, y + 46, 960, 58, '"Futura","Avenir Next",' + FONT, '800'); }); });
 const oSign = (name, w, x, y, z, nx, nz) => { const k = OSIGNI[name]; quad('oSign', x, y, z, nx, nz, w, w * 96 / 1024, [0, 1 - (k + 1) / OSN + 0.001, 1, 1 - k / OSN - 0.001]); };
@@ -205,7 +207,9 @@ function chair(x, z, y0, ry) { const c = Math.cos(ry), sn = Math.sin(ry), b = (w
 // =====================================================================
 {
   // ----- 地面・床・天井・屋上 -----
-  floorT('oAsph', -40, -40, OSW + 40, OSD + 40, -0.01, 8);
+  floorT('oGrass', -60, -60, OSW + 60, OSD + 60, -0.014, 10);
+  // 駐車場(入口の左右だけ)のアスファルト
+  for (const [x0, z0, x1, z1] of [[-13.5, -7.5, 111.5, 19.2], [-13.5, 19, 38, 24.2], [72, 19, 111.5, 45], [97, 44, 111.5, 87.5]]) floorT('oAsph', x0, z0, x1, z1, -0.006, 8);
   octFloor(0.004, 0, O_FLOOR_T, 3);
   octFloor(OF2 + 0.004, OVOID, O_FLOOR_T, 3);
   octFloor(OC1 - 0.01, OVOID, O_CEIL_T, 6, { down: true, basic: true });
@@ -275,7 +279,6 @@ function chair(x, z, y0, ry) { const c = Math.cos(ry), sn = Math.sin(ry), b = (w
   quad('oLogo', 55, 9.2, OCZ - OA - 0.3, 0, -1, 16, 4, null);
   quad('oKiosk', 51.2, 2.2, 16, 1, 0, 0.6, 0.9, null);
   for (const x of [52.8, 55, 57.2]) { BX(x - 0.18, x + 0.18, 0, 1.6, 22.4, 23.6, 0xc9cfd8); BX(x - 0.2, x + 0.2, 1.55, 1.62, 22.4, 23.6, PGLOW, 'glow'); VOL(x - 0.18, x + 0.18, 22.4, 23.6, 0, 1.6); }
-  oSign('ENTRANCE', 3.0, 55, 6.9, 12.55, 0, -1);
   // 屋上の黒い看板・室外機
   for (const x of [41, 69]) { BX(x - 0.3, x + 0.3, ORF, ORF + 9, 21.5, 22.3, OBLK); VOL(x - 0.3, x + 0.3, 21.5, 22.3, ORF, ORF + 9); }
   BX(39, 71, ORF + 3, ORF + 9.2, 20.9, 21.4, 0x050507); quad('oLogo', 55, ORF + 6.1, 20.85, 0, -1, 30, 6.0, null); quad('oLogo', 55, ORF + 6.1, 21.45, 0, 1, 30, 6.0, null);
@@ -283,15 +286,118 @@ function chair(x, z, y0, ry) { const c = Math.cos(ry), sn = Math.sin(ry), b = (w
   { const g = new THREE.CircleGeometry(OVOID - 2, 40); g.rotateX(-Math.PI / 2); g.translate(OCX, ORF + 0.02, OCZ); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x9ad8ff, transparent: true, opacity: 0.35, depthWrite: false }))); }
   oSign('ROOF', 2.4, 96, ORF + 2.0, 40.8, 0, -1);
 
-  // ----- 屋外:駐車場・非常階段 -----
-  for (let x = 4; x < 106; x += 5) if (x < 46 || x > 64) BX(x - 0.06, x + 0.06, 0.0, 0.02, 2, 11, 0xe8e8e8);
-  BX(4, 46, 0, 0.02, 1.9, 2.0, 0xe8e8e8); BX(64, 106, 0, 0.02, 1.9, 2.0, 0xe8e8e8);
-  car(11.5, 6.5, 0, 0xe9e9e6); car(21.5, 6.5, 0, 0x2a3550); car(36.5, 6.5, 0, 0x8a1c22); car(71.5, 6.5, 0, 0x1a1b1e); car(86.5, 6.5, 0, 0xc9cfd8); car(6, 100, Math.PI / 2, 0x3a5a3a);
-  for (let x = 37; x < 45; x += 1.2) rodW([x, 0, 14.5], [x, 1.0, 14.5], 0.05, 0xc9cfd8);
-  BX(36.5, 45.5, 0, 0.6, 14.3, 14.7, 0x8f959e); VOL(36.5, 45.5, 14.2, 14.8, 0, 0.9);
-  { BX(104, 106, 0, 12, 4, 6, OBLK); quad('oLogo', 105, 9.5, 3.95, 0, -1, 5.6, 1.4, null); quad('oLogo', 103.95, 9.5, 5, -1, 0, 5.6, 1.4, null); VOL(104, 106, 4, 6, 0, 12); radarAdd(104, 106, 4, 6, 0); }
-  for (const [x, z] of [[2, 16], [2, 90], [108, 100], [30, 110], [80, 110]]) { rodW([x, 0, z], [x, 8, z], 0.12, 0x3a3c42); BX(x - 0.5, x + 0.5, 7.8, 8.1, z - 0.3, z + 0.3, 0xfff1c8, 'glow'); VOL(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0, 8); }
-  oSign('PARKING', 3.0, 30, 3.0, 0.4, 0, 1);
+  // ----- 屋外:実際の店の外観をまねる(黒い外壁・紫の看板・ガラスの入口・ひさし・ポール看板) -----
+  // 辺 p→q の t0..t1 の所に、外側へ少し出した板を貼る(ガラス窓・看板の台)
+  const edgeBox = (p, q, t0, t1, y0, y1, col, out = 0.32, key = 'gym', th = 0.12) => {
+    const ax = p.x + (q.x - p.x) * t0, az = p.z + (q.z - p.z) * t0, bx = p.x + (q.x - p.x) * t1, bz = p.z + (q.z - p.z) * t1;
+    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz), mx = (ax + bx) / 2, mz = (az + bz) / 2, sg = (dz * (mx - OCX) - dx * (mz - OCZ)) > 0 ? 1 : -1, nx = dz * sg, nz = -dx * sg, nl = len;
+    const g = new THREE.BoxGeometry(len, y1 - y0, th); g.rotateY(Math.atan2(-dz, dx)); g.translate(mx + nx / nl * out, (y0 + y1) / 2, mz + nz / nl * out); bag(key, colorize(g, col));
+    return { x: mx + nx / nl * (out + th / 2 + 0.02), z: mz + nz / nl * (out + th / 2 + 0.02), nx: nx / nl, nz: nz / nl };
+  };
+  // 1階の正面と斜めの面:大きなガラス窓(白い縦の枠)
+  { const N0 = oV(-22.5), N1 = oV(22.5), NE1 = oV(67.5), NW0 = oV(-67.5);
+    for (const [p, q, t0, t1] of [[N0, N1, 0.05, 0.36], [N0, N1, 0.64, 0.95], [N1, NE1, 0.06, 0.5], [NW0, N0, 0.81, 0.95]]) {
+      edgeBox(p, q, t0, t1, 0.5, 8.6, 0x1d2836, 0.3, 'gym', 0.1);
+      edgeBox(p, q, t0, t1, 8.6, 9.0, 0x2a2b30, 0.34, 'gym', 0.16); edgeBox(p, q, t0, t1, 0.2, 0.5, 0x2a2b30, 0.34, 'gym', 0.16);
+      const n = Math.max(2, Math.round((t1 - t0) * 35.6 / 2.8)); for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; edgeBox(p, q, t - 0.004, t + 0.004, 0.5, 8.6, 0x2a2b30, 0.36, 'gym', 0.14); }
+    }
+    // 斜めの面の「OPEN 24 HOURS」看板
+    const s1 = edgeBox(N1, NE1, 0.58, 0.9, 5.2, 8.0, 0x050507, 0.34, 'gym', 0.16); oSign('OPEN 24 HOURS', 9.0, s1.x, 6.6, s1.z, s1.nx, s1.nz);
+    // 斜めの面の上の方にもロゴ
+    const l1 = edgeBox(N1, NE1, 0.2, 0.8, 13.2, 17.4, 0x050507, 0.32, 'gym', 0.12); quad('oLogo', l1.x, 15.3, l1.z, l1.nx, l1.nz, 16, 4, null);
+    const l2 = edgeBox(NW0, N0, 0.2, 0.8, 13.2, 17.4, 0x050507, 0.32, 'gym', 0.12); quad('oLogo', l2.x, 15.3, l2.z, l2.nx, l2.nz, 16, 4, null);
+  }
+  // ロッカー棟の屋根より上で、1階の外壁がなかった所をふさぐ(西・北西の面)
+  { const p7 = oV(45 * 7 - 22.5); diagWall(p7, { x: 32.2, z: 24 }, 4.9, OF2 + 0.1, 0.5, OBLK, false); wallZ(OCX - OA, p7.z, 62, 4.9, OF2 + 0.1, [], 0.5, OBLK); }
+  // 入口の黒いひさし(下が紫に光る)と柱
+  BX(47.5, 62.5, 6.45, 7.1, 8.2, 13.0, OBLK); VOL(47.5, 62.5, 8.2, 13.0, 6.45, 7.1);
+  BX(48, 62, 6.38, 6.45, 8.7, 12.6, PGLOW, 'glow'); BX(47.5, 62.5, 6.9, 7.12, 8.15, 8.3, 0x5a5ae0, 'glow');
+  for (const x of [48.2, 61.8]) { rodW([x, 0, 8.9], [x, 6.45, 8.9], 0.16, 0x1a1b1e); VOL(x - 0.25, x + 0.25, 8.65, 9.15, 0, 6.45); }
+  oSign('ENTRANCE', 3.0, 55, 7.75, 8.1, 0, -1);
+  oSign('KEY ENTRY', 2.6, 51.1, 3.6, 14.2, -1, 0);
+  // 建物の前の歩道(少し高い)・点字ブロック
+  for (const [x0, x1] of [[30, 51], [59, 74]]) { BX(x0, x1, 0, 0.12, 12.2, 19.2, 0xb4b3ae); floorT('oWalk', x0, 12.2, x1, 19.2, 0.125, 2.5); VOL(x0, x1, 12.2, 19.2, 0, 0.12); }
+  BX(51, 59, 0, 0.12, 8.2, 13, 0xb4b3ae); floorT('oWalk', 51, 8.2, 59, 13, 0.125, 2.5); VOL(51, 59, 8.2, 13, 0, 0.12);
+  BX(54.4, 55.6, 0.12, 0.14, 8.4, 13, 0xe8c540);
+  // ----- 駐車場:入口の左(西)と右(東)だけ -----
+  const LINE = 0xe8e8e8, LN = (x0, x1, z0, z1) => BX(x0, x1, 0, 0.018, z0, z1, LINE);
+  const stalls = (xa, xb, z0, z1, head) => {   // head: 車止めのある側のz
+    const xs = []; for (let x = xa; x <= xb + 0.01; x += 5.2) xs.push(x);
+    for (const x of xs) LN(x - 0.07, x + 0.07, z0, z1);
+    for (let i = 0; i + 1 < xs.length; i++) { const c = (xs[i] + xs[i + 1]) / 2, hz = head < (z0 + z1) / 2 ? z0 + 1.0 : z1 - 1.4; BX(c - 1.5, c + 1.5, 0, 0.22, hz, hz + 0.4, 0xc9c7c0); }
+    return xs;
+  };
+  // 北の列(植木側に頭を向ける)・建物側の列
+  const rA = stalls(-12, 45.6, -6, 3.2, -6), rAE = stalls(64.4, 110, -6, 3.2, -6);
+  const rB = stalls(-12, 30, 12, 21, 21), rBE = stalls(77, 108.2, 12, 21, 21);
+  // 車いすの区画(入口に一番近い所を青く)
+  BX(rA[rA.length - 2] + 0.1, rA[rA.length - 1] - 0.1, 0, 0.012, -5.9, 3.1, 0x2a5fb0); BX(rAE[0] + 0.1, rAE[1] - 0.1, 0, 0.012, -5.9, 3.1, 0x2a5fb0);
+  // 通路の矢印と入口の前の横断歩道
+  for (let x = 51.2; x < 59; x += 1.3) BX(x, x + 0.7, 0, 0.02, 3.6, 8.1, LINE);
+  for (const [x, d] of [[10, 1], [30, 1], [80, -1], [100, -1]]) { BX(x - 1.6, x + 1.6, 0, 0.02, 7.45, 7.75, LINE); BX(x + d * 1.2, x + d * 1.7, 0, 0.02, 6.9, 8.3, LINE); }
+  // 止まっている車(全部の区画は埋めない)
+  const CARC = [0xe9e9e6, 0x2a3550, 0x8a1c22, 0x1a1b1e, 0xc9cfd8, 0x3a5a3a, 0x6a6e76, 0xd8d2c0, 0x1f3a5a];
+  let ci = 0;
+  const park = (xs, z, skip) => { for (let i = 0; i + 1 < xs.length; i++) if (!skip.includes(i)) car((xs[i] + xs[i + 1]) / 2, z, 0, CARC[ci++ % CARC.length]); };
+  park(rA, -1.25, [1, 4, 5, 8, 10]); park(rAE, -1.25, [0, 2, 3, 6]); park(rB, 16.5, [0, 3, 5]); park(rBE, 16.5, [1, 4]);
+  // 真ん中の植え込みとポール看板
+  { const x0 = 46, x1 = 64.4, z0 = -6, z1 = -1;
+    BX(x0, x1, 0, 0.35, z0, z1, 0x8f8b84); VOL(x0, x1, z0, z1, 0, 0.9); radarAdd(x0, x1, z0, z1, 0);
+    for (let x = x0 + 0.9; x < x1 - 0.5; x += 1.5) for (const z of [z0 + 1.1, z1 - 1.1]) { const g = new THREE.IcosahedronGeometry(0.85, 0); g.translate(x, 0.9, z); bag('gym', colorize(g, (x * 7 | 0) % 2 ? 0x3b6b34 : 0x2f5a2c)); }
+    BX(51.5, 58.5, 0.35, 13, -4.1, -2.9, OBLK); VOL(51.5, 58.5, -4.1, -2.9, 0, 13); radarAdd(51.5, 58.5, -4.1, -2.9, 0);
+    for (const nz of [1, -1]) { const zz = nz > 0 ? -2.88 : -4.12; quad('oLogo', 55, 11.0, zz, 0, nz, 6.6, 1.65, null); oSign('OPEN 24 HOURS', 6.4, 55, 8.9, zz, 0, nz); oSign('MEMBERS PARKING', 6.4, 55, 7.9, zz, 0, nz); }
+    BX(51.3, 58.7, 12.8, 13.1, -4.3, -2.7, 0x5a5ae0, 'glow'); }
+  oSign('PARKING', 3.0, 20, 2.6, -5.9, 0, 1); oSign('PARKING', 3.0, 90, 2.6, -5.9, 0, 1);
+  // 入口の横の自転車置き場(歩道の上)
+  for (let x = 37; x < 45; x += 1.2) rodW([x, 0.12, 14.5], [x, 1.0, 14.5], 0.05, 0xc9cfd8);
+  BX(36.5, 45.5, 0.12, 0.6, 14.3, 14.7, 0x8f959e); VOL(36.5, 45.5, 14.2, 14.8, 0, 0.9);
+  // 右奥の屋根つき駐輪場
+  { const X0 = 84, X1 = 97, Z0 = 24, Z1 = 28.5;
+    BX(X0, X1, 4.2, 4.45, Z0 - 0.5, Z1 + 0.5, 0x9aa0a8); BX(X0, X1, 4.45, 4.5, Z0 - 0.4, Z1 + 0.4, 0x5a5ae0, 'glow');
+    for (const [x, z] of [[X0 + 0.3, Z0], [X1 - 0.3, Z0], [X0 + 0.3, Z1], [X1 - 0.3, Z1]]) { rodW([x, 0, z], [x, 4.2, z], 0.1, 0x5a5f68); VOL(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0, 4.2); }
+    BX(X0 + 0.5, X1 - 0.5, 0, 0.5, Z1 - 0.3, Z1, 0x8f959e); VOL(X0 + 0.5, X1 - 0.5, Z1 - 0.3, Z1, 0, 0.9);
+    for (let x = X0 + 1.2; x < X1 - 1; x += 1.6) { rodW([x, 0, Z1 - 0.15], [x, 1.1, Z1 - 0.15], 0.05, 0xc9cfd8);
+      if (((x * 3) | 0) % 2) { for (const dz of [-0.9, 0.9]) { const w = new THREE.TorusGeometry(0.55, 0.06, 5, 14); w.rotateY(Math.PI / 2); w.translate(x, 0.6, Z1 - 1.3 + dz); bag('gym', colorize(w, 0x151518)); }
+        rodW([x, 0.6, Z1 - 2.2], [x, 1.1, Z1 - 1.3], 0.04, 0x2a5fb0); rodW([x, 1.1, Z1 - 1.3], [x, 0.6, Z1 - 0.4], 0.04, 0x2a5fb0); VOL(x - 0.25, x + 0.25, Z1 - 2.3, Z1 - 0.3, 0, 1.2); } }
+    oSign('BICYCLE PARKING', 4.0, (X0 + X1) / 2, 3.7, Z0 - 0.55, 0, -1); }
+  // 非常階段への通路(白い線)
+  LN(104.6, 104.75, 21, 86); LN(97.5, 110, 82.2, 82.35);
+  // ----- 植木:駐車場の外側をぐるりと囲んで、通れないようにする -----
+  const HG = [0x2f5a2c, 0x3b6b34, 0x285027];
+  const hedge = (x0, x1, z0, z1, h = 2.0) => {
+    BX(x0 - 0.15, x1 + 0.15, 0, 0.45, z0 - 0.15, z1 + 0.15, 0x8f8b84);
+    BX(x0, x1, 0.45, h - 0.3, z0, z1, HG[0]);
+    const L = Math.max(x1 - x0, z1 - z0), alongX = x1 - x0 >= z1 - z0, n = Math.max(1, Math.round(L / 1.6));
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = alongX ? x0 + (x1 - x0) * t : (x0 + x1) / 2, z = alongX ? (z0 + z1) / 2 : z0 + (z1 - z0) * t;
+      const g = new THREE.IcosahedronGeometry(1.0, 0); g.scale(alongX ? 1.0 : (x1 - x0) / 1.7, 0.7, alongX ? (z1 - z0) / 1.7 : 1.0); g.rotateY(i * 1.3); g.translate(x, h - 0.45, z); bag('gym', colorize(g, HG[1 + (i % 2)])); }
+    VOL(x0, x1, z0, z1, 0, h); radarAdd(x0, x1, z0, z1, 0);
+  };
+  hedge(-13.5, 111.5, -7.6, -6);           // 北
+  hedge(-13.5, -11.9, -6, 24.1);           // 西
+  hedge(-11.9, -1.6, 22.4, 24.1);          // 西:ロッカー棟の角まで
+  hedge(110, 111.5, -6, 87.6);             // 東
+  hedge(91.2, 110, 86, 87.6);              // 南東:建物の斜めの壁まで
+  // 植木の外の木(外の景色)
+  const tree = (x, z, s = 1) => {
+    cyl('gym', 0.28 * s, 0.36 * s, 3.4 * s, x, 1.7 * s, z, 0x5a4232, 6);
+    for (const [ox, oy, oz, r] of [[0, 4.6, 0, 2.4], [0.9, 3.8, 0.6, 1.7], [-0.8, 3.9, -0.5, 1.6]]) { const g = new THREE.IcosahedronGeometry(r * s, 1); g.translate(x + ox * s, oy * s, z + oz * s); bag('gym', colorize(g, (x + z) % 3 > 1.5 ? 0x2d5a2a : 0x386b30)); }
+  };
+  for (let x = -16; x <= 116; x += 9) tree(x, -10.5, 1.1 + ((x * 13) % 5) * 0.06);
+  for (let z = 0; z <= 90; z += 10) { tree(-17, z, 1.15); tree(115, z, 1.15); }
+  for (const [x, z, s] of [[-8, 34, 1.2], [-7, 52, 1.0], [-6, 72, 1.3], [2, 90, 1.1], [14, 104, 1.2], [30, 113, 1.3], [50, 116, 1.1], [70, 114, 1.2], [88, 106, 1.0], [104, 96, 1.2], [114, 104, 1.3], [-14, 98, 1.2]]) tree(x, z, s);
+  // 建物の南・西側は芝生と低い植え込み(人は入れない)
+  for (let x = 40; x < 72; x += 1.8) { const g = new THREE.IcosahedronGeometry(0.9, 0); g.translate(x, 0.6, 107.2); bag('gym', colorize(g, HG[1 + ((x * 5) | 0) % 2])); }
+  for (let z = 64; z < 80; z += 1.8) { const g = new THREE.IcosahedronGeometry(0.9, 0); g.translate(9.8, 0.6, z); bag('gym', colorize(g, HG[1 + ((z * 5) | 0) % 2])); }
+  // 街灯(植木の列の中)
+  for (const [x, z] of [[-12.7, 0], [-12.7, 18], [25, -6.8], [85, -6.8], [110.7, 0], [110.7, 32], [110.7, 62], [110.7, 84]]) { rodW([x, 0, z], [x, 8, z], 0.12, 0x3a3c42); BX(x - 0.5, x + 0.5, 7.8, 8.1, z - 0.3, z + 0.3, 0xfff1c8, 'glow'); VOL(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0, 8); }
+  // 屋上:駐車場の上でない面には高い柵(落ちて植木の外に出ないように)
+  for (let k = 3; k < 8; k++) {
+    const p = oV(45 * k - 22.5), q = oV(45 * k + 22.5), dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz), ang = Math.atan2(-dz, dx);
+    for (const [yy, hh] of [[2.2, 0.08], [3.1, 0.12]]) { const g = new THREE.BoxGeometry(len, hh, 0.1); g.rotateY(ang); g.translate((p.x + q.x) / 2, ORF + yy, (p.z + q.z) / 2); bag('gym', colorize(g, 0x2a2b30)); }
+    { const g = new THREE.BoxGeometry(len, 1.85, 0.04); g.rotateY(ang); g.translate((p.x + q.x) / 2, ORF + 2.15, (p.z + q.z) / 2); bag('glassWall', colorize(g, 0xbfe6ff)); }
+    const n = Math.ceil(len / 3); for (let i = 0; i <= n; i++) { const x = p.x + dx * i / n, z = p.z + dz * i / n; rodW([x, ORF, z], [x, ORF + 3.15, z], 0.07, 0x2a2b30); }
+    const m = Math.ceil(len / 0.6); for (let i = 0; i <= m; i++) { const x = p.x + dx * i / m, z = p.z + dz * i / m; VOL(x - 0.4, x + 0.4, z - 0.4, z + 0.4, ORF, ORF + 3.2); }
+  }
   octStair(O_EX1); octStair(O_EX2);
   BX(98.3, 104.6, OF2 - 0.4, OF2, 58, 64, 0x4a4c52); floorT('oGrate', 98.3, 58, 104.6, 64, OF2 + 0.01, 2); VOL(98.3, 104.6, 58, 64, OF2 - 0.4, OF2, 'deck'); O2R.stairs[1].push({ x0: 98.3, x1: 104.6, z0: 58, z1: 64 });
   railRun(104.5, 58, OF2, 104.5, 64, OF2);
@@ -538,7 +644,7 @@ flushBag('glow', new THREE.MeshBasicMaterial({ vertexColors: true }));
 flushBag('glassWall', new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false }));
 {
   const qm = (map, extra = {}) => toon(0xffffff, { map, vertexColors: true, ...extra });
-  flushQuads('oAsph', qm(O_ASPH_T)); flushQuads('oGrate', qm(O_GRATE_T)); flushQuads('oWFloor', qm(O_WFLOOR_T)); flushQuads('oSlate', qm(O_SLATE_T)); flushQuads('oPurp', qm(O_PURP_T)); flushQuads('oRub', qm(O_RUB_T)); flushQuads('gTurf', qm(TURF_T));
+  flushQuads('oGrass', qm(O_GRASS_T)); flushQuads('oWalk', qm(O_WALK_T)); flushQuads('oAsph', qm(O_ASPH_T)); flushQuads('oGrate', qm(O_GRATE_T)); flushQuads('oWFloor', qm(O_WFLOOR_T)); flushQuads('oSlate', qm(O_SLATE_T)); flushQuads('oPurp', qm(O_PURP_T)); flushQuads('oRub', qm(O_RUB_T)); flushQuads('gTurf', qm(TURF_T));
   flushQuads('gMirror', new THREE.MeshBasicMaterial({ map: MIRROR_T, polygonOffset: true, polygonOffsetFactor: -1 }));
   flushQuads('oLockW', qm(O_LOCKW_T, { polygonOffset: true, polygonOffsetFactor: -1 })); flushQuads('oShelf', qm(O_SHELF_T, { polygonOffset: true, polygonOffsetFactor: -1 }));
   flushQuads('oOakW', qm(O_OAKW_T, { polygonOffset: true, polygonOffsetFactor: -1 })); flushQuads('oDWood', qm(O_DWOOD_T, { polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -569,9 +675,9 @@ flushBag('glassWall', new THREE.MeshBasicMaterial({ vertexColors: true, transpar
   const floors = [[], [], []], step = 2.6;
   for (const [fi, y] of [[0, 0], [1, OF2], [2, ORF]]) {
     const G2 = new Map();
-    for (let i = 0; i * step <= OSW; i++) for (let j = 0; j * step <= OSD; j++) {
-      const x = 1.0 + i * step, z = 1.0 + j * step;
-      if (x > OSW - 0.8 || z > OSD - 0.8 || !clearAt(x, z, y)) continue;
+    for (let i = 0; i * step <= OSW + 12; i++) for (let j = 0; j * step <= OSD + 6; j++) {
+      const x = -11.8 + i * step, z = -5.6 + j * step;
+      if (x > 109.8 || z > OSD - 0.8 || !clearAt(x, z, y)) continue;
       const n = mk(x, z, y); G2.set(i + ',' + j, n); floors[fi].push(n);
     }
     for (const [k, n] of G2) { const [i, j] = k.split(',').map(Number); for (const [di, dj] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const m = G2.get((i + di) + ',' + (j + dj)); if (m && clearSeg(n, m)) link(n, m); } }
@@ -669,7 +775,7 @@ function octOnFx(ev) {
 }
 const OCT_STAGE = {
   name: 'エブリデイフィットネス', sub: '八角形の2階建てジム',
-  bound: { x0: OX - 3, x1: OX + OSW + 1, z0: -1, z1: OSD + 1 },
+  bound: { x0: OX - 13.5, x1: OX + 111.5, z0: -7.5, z1: OSD + 1 },
   spawns: O_SPAWNS,
   events: ['happy', 'champ', 'king', 'tequila', 'full', 'night', 'protein', 'pump'],
   tequila: { x: OX + 55, z: 72, y: 0 },
@@ -677,7 +783,7 @@ const OCT_STAGE = {
   roadPoint: () => octPoint(),
   lobbyPoint: () => octPoint('lobby'),
   special: () => O_LIVE.filter((_, i) => i % 5 === 0),
-  R: { r: O2R, fl: oFl, ox: OX, w: OSW, h: OSD, names: ['1F', '2F', '屋上'] },
+  R: { r: O2R, fl: oFl, ox: OX, x0: -13.5, z0: -7.5, w: 111.5, h: OSD, names: ['1F', '2F', '屋上'] },
   floorName: (p) => {
     const lx = p.x - OX, f = oFl(p.y), inside = inOct(lx, p.z, -0.3) || (lx > -2.5 && lx < 34 && p.z > 23.5 && p.z < 62.5);
     if (f === 2) return lx > 96 ? '非常階段' : '屋上';
