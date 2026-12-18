@@ -166,6 +166,7 @@ function applyFx(ev) {
     }
     case 'cloud': addCloud(ev.x, ev.y, ev.z); if (nearMe(ev.x, ev.z, 20)) noise(0.4, 0.15, 1800, 0.5); break;
     case 'honey': addHoney(ev.x, ev.y, ev.z); burst(ev.x, ev.y + 0.3, ev.z, 0xe8a21a, 14, 2.5); if (nearMe(ev.x, ev.z, 20)) tone(150, 0.3, 'sine', 0.15, 0.4); break;
+    case 'stg': if (STAGE.onFx) STAGE.onFx(ev); break;
     case 'launch': { burst(ev.x, ev.y + 0.3, ev.z, 0xffd21f, 12, 3); if (nearMe(ev.x, ev.z, 24)) { tone(330, 0.12, 'triangle', 0.12); tone(660, 0.2, 'triangle', 0.1, 1, 0.08); } if (ev.i === G.myIdx && ev.m) banner(`🤸 ${esc(ev.m)}`, 1.1); break; }
     case 'fizz': burst(ev.x, ev.y + 0.3, ev.z, 0x999999, 12, 2); if (nearMe(ev.x, ev.z, 20)) tone(240, 0.25, 'square', 0.05, 0.4); break;
     case 'chami': if (nearMe(ev.x, ev.z, 20)) { tone(880, 0.08, 'triangle', 0.12); tone(1320, 0.14, 'triangle', 0.12, 1, 0.06); } break;
@@ -206,7 +207,7 @@ function applyFx(ev) {
     case 'king': feed(ev.ok ? `👑 ジム王 ${colName(ev.i)} が逃げ切った!疲労0%+30kgダンベル` : '👑 ジム王決定戦 終了'); break;
     case 'train': {
       const f = G.fighters[ev.i]; if (f) burst(f.pos.x, f.pos.y + 1.6, f.pos.z, 0xb6f03c, 18, 3);
-      if (ev.i === G.myIdx) { SFX.win(); if (STAGE.style === 'arena') banner(`🤸 ${esc(ev.n)} ${ARENA_SCORE()}<small>${STAT_TXT[ev.s] || ''}${ev.up ? ` / 演技 Lv${ev.lv}` : ''}${ev.sk ? `<br>✨ ${esc(ev.sk)}` : ''}</small>`, 2.2); else banner(`💪 ${esc(ev.n)} 完了!<small>${STAT_TXT[ev.s] || ''}${ev.up ? ` / 筋力 Lv${ev.lv}` : ''}(しばらくバーベルが使える)</small>`, 1.8); }
+      if (ev.i === G.myIdx) { SFX.win(); if (STAGE.style === 'arena') banner(`🤸 ${esc(ev.n)} ${typeof ARENA_SCORE === 'function' ? ARENA_SCORE() : ''}<small>${STAT_TXT[ev.s] || ''}${ev.up ? ` / 演技 Lv${ev.lv}` : ''}${ev.sk ? `<br>✨ ${esc(ev.sk)}` : ''}</small>`, 2.2); else banner(`💪 ${esc(ev.n)} 完了!<small>${STAT_TXT[ev.s] || ''}${ev.up ? ` / 筋力 Lv${ev.lv}` : ''}(しばらくバーベルが使える)</small>`, 1.8); }
       break;
     }
     case 'lap': { const f = G.fighters[ev.i]; if (f) burst(f.pos.x, f.pos.y + 1.5, f.pos.z, 0x4fd8ff, 20, 3); if (ev.i === G.myIdx) { SFX.win(); banner(`🏃 ${STAGE.trackName}を1周!<small>疲労 -30% / しばらく足が速くなる</small>`, 1.6); } else feed(`🏃 ${colName(ev.i)} が${STAGE.trackName}を1周`); break; }
@@ -247,7 +248,7 @@ const STAGES = {
     lvName: '筋力', trainVerb: '筋トレ', style: 'gym',
     env: { hemi: 1.35, amb: 0.32, sun: 0.55, bg: 0x0b0c0e, fog: 0x0e0f12, hc: 0xfff0dc, near: 70, far: 190 },
   },
-  arena: ARENA_STAGE,
+  lyft: LYFT_STAGE,
 };
 const STAGE_IDS = Object.keys(STAGES);
 let STAGE = STAGES.gym;
@@ -265,7 +266,7 @@ function setStage(id) {
   if (!STAGES[id]) id = 'gym';
   STAGE = STAGES[id]; G.stageId = id; applyWeapons(STAGE);
   Object.assign(BOUND, STAGE.bound);
-  for (const k of STAGE_IDS) STAGE_ROOTS[k].visible = k === id;
+  for (const k of Object.keys(STAGE_ROOTS)) STAGE_ROOTS[k].visible = k === id;
   for (const h of HOTELS) if (h.ring) { const on = (h.stage || (h.station ? 'station' : 'city')) === id; h.ring.visible = h.fill.visible = on; if (h.status) h.status.visible = on; if (!on) h.beam.visible = false; }
 }
 setStage('gym');
@@ -1086,6 +1087,7 @@ function updateProjectiles(dt) {
       const hitG = p.y <= gy + 0.05, hitW = !hitG && pointBlocked(p.x, p.y, p.z), timeUp = p.age > p.life;
       if (hitG || hitW || timeUp) {
         dead = true;
+        if (hitW && STAGE.onWallHit) STAGE.onWallHit(p);
         if (p.rocket) explode(p, p.x, Math.max(p.y, gy + 0.1), p.z);
         else { fx({ k: 'brk', x: +p.x.toFixed(1), y: +(hitW ? p.y : gy).toFixed(2), z: +p.z.toFixed(1), d: di, g: hitW ? 0 : 1 }); if (DRINKS[p.drink].cloud) { fx({ k: 'cloud', x: +p.x.toFixed(1), y: +gy.toFixed(2), z: +p.z.toFixed(1) }); } }
         break;
@@ -1695,7 +1697,7 @@ requestAnimationFrame(loop);
 setInterval(() => {
   if (NET.role === 'host' && G.mode === 'play' && document.hidden) { const cmd = buildLocalCmd(0.05); hostStep(0.05, cmd); hostBroadcast(0.05); }
 }, 50);
-Object.assign(G, { CLOUDS, HONEY, step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, TRAINS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
+Object.assign(G, { CLOUDS, HONEY, throwDrink, step, render: () => renderer.render(scene, camera), input, startMatch, NET, HOTELS, TRAINS, renderer, camera, computeAim, findPath, nearestNode, surfaceAt });
 
 // ---------------------------------------------------------------------
 //  画面のボタン
