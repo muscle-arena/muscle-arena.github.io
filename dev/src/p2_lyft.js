@@ -120,11 +120,44 @@ const L_TARGET_T = canvasTex(128, 128, (g) => {
 });
 const L_SHUT_T = repT(canvasTex(64, 64, (g) => { g.fillStyle = '#a7acb3'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 8; i++) { g.fillStyle = '#7c8188'; g.fillRect(0, i * 8, 64, 2); g.fillStyle = '#c4c8ce'; g.fillRect(0, i * 8 + 2, 64, 1); } }));
 const L_SCREEN_T = canvasTex(128, 64, (g) => { g.fillStyle = '#05070a'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#ffffff'; g.fillRect(6, 6, 116, 4); g.fillStyle = '#9ad8ff'; g.font = '900 20px sans-serif'; g.fillText('10.5km/h', 10, 40); });
+// ---- 落ち着いた内装用の絵(ラウンジ・ロッカー・シャワーなど) ----
+const L_WAL_T = repT(canvasTex(256, 256, (g) => {   // こげ茶のフローリング(細長い板)
+  g.fillStyle = '#2a1d15'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 16; i++) { g.fillStyle = ['#4a3426', '#3f2b1f', '#53392a', '#3a281d'][i % 4]; g.fillRect(0, i * 16, 256, 15); const o = (i * 97) % 256; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(o, i * 16, 2, 15); g.fillRect((o + 140) % 256, i * 16, 2, 15); }
+  for (let k = 0; k < 500; k++) { g.fillStyle = k % 2 ? 'rgba(255,220,180,.06)' : 'rgba(0,0,0,.12)'; g.fillRect(srand() * 256, srand() * 256, 20 + srand() * 50, 1); }
+}));
+const L_PANEL_T = repT(canvasTex(256, 256, (g) => {   // 灰色の大きな壁パネル(縦の目地)
+  g.fillStyle = '#a3a4a2'; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 600; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; g.fillRect(srand() * 256, srand() * 256, 4, 4); }
+  g.fillStyle = 'rgba(70,70,70,.55)'; g.fillRect(0, 0, 3, 256); g.fillRect(128, 0, 3, 256); g.fillRect(0, 170, 256, 2);
+  const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.06)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+}));
+const L_CARP_T = repT(canvasTex(128, 128, (g) => {   // 明るい灰色の織りのじゅうたん
+  g.fillStyle = '#c9c9c6'; g.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 4) for (let x = 0; x < 128; x += 4) { g.fillStyle = ((x + y) / 4) % 2 ? 'rgba(150,150,146,.35)' : 'rgba(235,235,232,.35)'; g.fillRect(x, y, 4, 2); }
+}));
+const L_DTILE_T = repT(canvasTex(128, 128, (g) => {   // 濃い灰色の大きなタイル
+  g.fillStyle = '#2f3134'; g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#4d4f53' : '#484a4e'; g.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); }
+  for (let k = 0; k < 700; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.08)'; g.fillRect(srand() * 128, srand() * 128, 3, 3); }
+}));
+const L_LOCKG_T = repT(canvasTex(256, 256, (g) => {   // 濃い灰色のロッカー(黒いカードキー・細い取っ手)
+  g.fillStyle = '#2b2c2f'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const x = i * 128, y = j * 128; g.fillStyle = '#4b4d51'; g.fillRect(x + 2, y + 2, 124, 124);
+    g.fillStyle = '#141416'; g.fillRect(x + 24, y + 44, 22, 34); g.fillStyle = '#3c3e43'; g.fillRect(x + 27, y + 48, 16, 3);
+    g.fillStyle = '#8f9296'; g.fillRect(x + 8, y + 40, 5, 44); g.fillStyle = 'rgba(30,30,32,.6)'; g.font = '700 14px sans-serif'; g.fillText(String(i + j * 2 + 1).padStart(2, '0'), x + 98, y + 20);
+  }
+}));
+const L_GLOGO_T = canvasTex(1024, 384, (g) => {   // 壁に浮かぶ白く光る文字
+  g.clearRect(0, 0, 1024, 384); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 150px "Futura","Avenir Next",Arial,sans-serif';
+  for (const [blur, a] of [[40, 0.9], [18, 1]]) { g.shadowColor = `rgba(220,235,255,${a})`; g.shadowBlur = blur; g.fillStyle = '#ffffff'; g.fillText('W H I T E', 512, 110); g.fillText('G Y M', 512, 280); }
+});
 const L_SIGNS = [['WHITE GYM', '#ffffff'], ['RECEPTION', '#ffffff'], ['SMOOTHIE BAR', '#ffffff'], ['APPAREL SHOP', '#ffffff'], ['FITTING ROOM', '#c9cfd8'], ['LOCKER ROOM', '#ffffff'],
   ['POWDER ROOM', '#ffd6e4'], ['SHOWER', '#bfe6ff'], ['TOILET', '#bfe6ff'], ['CARDIO', '#ffffff'], ['ELEVATOR', '#ffffff'], ['B1 ↑', '#ffffff'], ['B2 ↓', '#ffffff'], ['B3 ↓', '#ffffff'], ['B2 ↑', '#ffffff'],
   ['MACHINE AREA', '#ffffff'], ['FREE WEIGHT', '#ffffff'], ['FUNCTIONAL', '#ffffff'], ['STRETCH', '#ffffff'], ['ABS CORNER', '#ffffff'], ['STAFF ONLY', '#ff8a7a'], ['STOCK ROOM', '#ff8a7a'],
   ['JAPAN FIRST SHOWROOM', '#ffffff'], ['14 COUNTRIES / 50+ MACHINES', '#ffffff'], ['RENTAL WEAR & SHOES', '#ffffff'], ['B1F  MALL', '#ffffff'], ['WATER', '#bfe6ff'], ['MACHINE ROOM', '#ff8a7a'], ['FREIGHT LIFT', '#ffd21f'],
-  ['DUMBBELL 1-50kg', '#ffffff'], ['POWER RACK', '#ffffff'], ['SLED LANE', '#ffffff'], ['CASHIER', '#ffffff'], ['NEW ARRIVAL', '#ffffff'], ['LOUNGE', '#ffffff']];
+  ['DUMBBELL 1-50kg', '#ffffff'], ['POWER RACK', '#ffffff'], ['SLED LANE', '#ffffff'], ['CASHIER', '#ffffff'], ['NEW ARRIVAL', '#ffffff'], ['LOUNGE', '#ffffff'], ['PERSONAL STUDIO', '#ffffff'], ['STAFF ROOM', '#ff8a7a'], ['EQUIPMENT', '#c9cfd8'], ['PROTEIN & SUPPLEMENTS', '#ffffff'], ['SHOES', '#ffffff'], ['ACCESSORIES', '#ffffff'], ['DRINKS', '#bfe6ff']];
 const LSN = L_SIGNS.length, LSIGNI = Object.fromEntries(L_SIGNS.map((s, i) => [s[0], i]));
 const L_SIGN_T = canvasTex(1024, 96 * LSN, (g) => {
   L_SIGNS.forEach(([t, c], k) => { const y = k * 96; g.fillStyle = '#0b0c0e'; g.fillRect(0, y, 1024, 96); g.fillStyle = '#c9cfd8'; g.fillRect(0, y + 91, 1024, 5); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; fitText(g, t, 512, y + 46, 960, 58, '"Futura","Avenir Next",' + FONT, '700'); });
@@ -176,8 +209,8 @@ function lSofa(x0, x1, z0, z1, y0, back, col = 0x2f3034) {
 }
 // 服のラック(ハンガーの服が並ぶ)
 function clothRack(x0, x1, z, y0, seed = 0) {
-  for (const x of [x0, x1]) { rodW([x, y0, z], [x, y0 + 3.0, z], 0.05, STEEL); BX(x - 0.35, x + 0.35, y0, y0 + 0.05, z - 0.35, z + 0.35, STEEL); }
-  rodW([x0, y0 + 3.0, z], [x1, y0 + 3.0, z], 0.04, STEEL);
+  for (const x of [x0, x1]) { rodW([x, y0, z], [x, y0 + 3.0, z], 0.05, 0x111214); BX(x - 0.35, x + 0.35, y0, y0 + 0.05, z - 0.35, z + 0.35, 0x111214); }
+  rodW([x0, y0 + 3.0, z], [x1, y0 + 3.0, z], 0.04, 0x111214);
   const C = [0x111214, 0x5d6066, 0xe8e6e0, 0x4b5240, 0xb8ab94, 0x2a3550, 0x8a8f99];
   for (let x = x0 + 0.35, k = seed; x < x1 - 0.2; x += 0.28, k++) { BX(x - 0.05, x + 0.05, y0 + 1.45, y0 + 2.9, z - 0.55, z + 0.55, C[(k * 3) % C.length]); BX(x - 0.01, x + 0.01, y0 + 2.9, y0 + 3.0, z - 0.02, z + 0.02, STEEL); }
   VOL(x0 - 0.1, x1 + 0.1, z - 0.6, z + 0.6, y0, y0 + 3.0); radarAdd(x0, x1, z - 0.6, z + 0.6, y0);
@@ -194,6 +227,83 @@ function mannequin(x, z, y0, ry, col) {
   VOL(x - 0.45, x + 0.45, z - 0.45, z + 0.45, y0, y0 + 3.5);
 }
 // ラベル(白い縁)
+// ---------------- 落ち着いた内装の道具(ラウンジ・売店・ショップ・ロッカー) ----------------
+const WAL = 0x3b2a20, CONCG = 0x8d8e8c, PEARL = 0xeeede8, LGREY = 0x4b4d51;
+// 白いクッションとコンクリートの台のソファ(back: 背もたれの向き n/s/e/w)
+function wSofa(x0, x1, z0, z1, y0, back) {
+  BX(x0, x1, y0, y0 + 0.75, z0, z1, CONCG); BX(x0 + 0.05, x1 - 0.05, y0 + 0.75, y0 + 1.2, z0 + 0.05, z1 - 0.05, PEARL);
+  const n = Math.max(1, Math.round((Math.max(x1 - x0, z1 - z0)) / 2.6));
+  for (let k = 1; k < n; k++) { if (x1 - x0 > z1 - z0) { const x = x0 + (x1 - x0) * k / n; BX(x - 0.02, x + 0.02, y0 + 0.8, y0 + 1.21, z0 + 0.1, z1 - 0.1, 0xc9c8c3); } else { const z = z0 + (z1 - z0) * k / n; BX(x0 + 0.1, x1 - 0.1, y0 + 0.8, y0 + 1.21, z - 0.02, z + 0.02, 0xc9c8c3); } }
+  if (back === 'n') { BX(x0, x1, y0 + 0.75, y0 + 1.25, z0, z0 + 0.35, CONCG); BX(x0 + 0.05, x1 - 0.05, y0 + 1.2, y0 + 2.2, z0 + 0.05, z0 + 0.6, PEARL); }
+  if (back === 's') { BX(x0, x1, y0 + 0.75, y0 + 1.25, z1 - 0.35, z1, CONCG); BX(x0 + 0.05, x1 - 0.05, y0 + 1.2, y0 + 2.2, z1 - 0.6, z1 - 0.05, PEARL); }
+  if (back === 'w') { BX(x0, x0 + 0.35, y0 + 0.75, y0 + 1.25, z0, z1, CONCG); BX(x0 + 0.05, x0 + 0.6, y0 + 1.2, y0 + 2.2, z0 + 0.05, z1 - 0.05, PEARL); }
+  if (back === 'e') { BX(x1 - 0.35, x1, y0 + 0.75, y0 + 1.25, z0, z1, CONCG); BX(x1 - 0.6, x1 - 0.05, y0 + 1.2, y0 + 2.2, z0 + 0.05, z1 - 0.05, PEARL); }
+  VOL(x0, x1, z0, z1, y0, y0 + 1.2); radarAdd(x0, x1, z0, z1, y0);
+}
+// 白い石のような丸い腰かけ(上に小さな案内のカード)
+function pebble(x, z, y0, card = true) {
+  const g = new THREE.SphereGeometry(0.85, 14, 10); g.scale(1, 0.62, 0.8); g.translate(x, y0 + 0.5, z); bag('gym', colorize(g, PEARL));
+  if (card) { BX(x - 0.22, x + 0.22, y0 + 1.02, y0 + 1.06, z - 0.1, z + 0.1, 0x2a2b2e); BX(x - 0.18, x + 0.18, y0 + 1.06, y0 + 1.5, z - 0.02, z + 0.02, [0xd9b8c9, 0xc9d4e0, 0xe0d2b8][((x * 3) | 0) % 3]); }
+  VOL(x - 0.6, x + 0.6, z - 0.5, z + 0.5, y0, y0 + 1.0);
+}
+// コンクリートの四角い鉢と観葉植物
+function planterBox(x, z, y0, s = 1) { BX(x - 0.85 * s, x + 0.85 * s, y0, y0 + 1.5 * s, z - 0.85 * s, z + 0.85 * s, 0x7d7e7c); BX(x - 0.75 * s, x + 0.75 * s, y0 + 1.5 * s, y0 + 1.53 * s, z - 0.75 * s, z + 0.75 * s, 0x6a5038); plant(x, z, y0 + 0.9 * s, 1.0 * s); VOL(x - 0.85 * s, x + 0.85 * s, z - 0.85 * s, z + 0.85 * s, y0, y0 + 1.5 * s); radarAdd(x - 0.85 * s, x + 0.85 * s, z - 0.85 * s, z + 0.85 * s, y0); }
+// 灰色のパネルの壁(壁の面に貼る)。opens はあけておく所 [a0,a1,h]
+function panelX(z, x0, x1, y0, y1, nz, opens = []) {
+  let cur = x0; const seg = (a, b, ya, yb) => { if (b - a > 0.05 && yb - ya > 0.05) quad('lPanel', (a + b) / 2, (ya + yb) / 2, z + nz * 0.2, 0, nz, b - a, yb - ya, [0, 0, (b - a) / 5, (yb - ya) / 7]); };
+  for (const [a, b, h] of [...opens].sort((p, q) => p[0] - q[0])) { seg(cur, a, y0, y1); seg(a, b, y0 + h, y1); cur = b; } seg(cur, x1, y0, y1);
+}
+function panelZ(x, z0, z1, y0, y1, nx, opens = []) {
+  let cur = z0; const seg = (a, b, ya, yb) => { if (b - a > 0.05 && yb - ya > 0.05) quad('lPanel', x + nx * 0.2, (ya + yb) / 2, (a + b) / 2, nx, 0, b - a, yb - ya, [0, 0, (b - a) / 5, (yb - ya) / 7]); };
+  for (const [a, b, h] of [...opens].sort((p, q) => p[0] - q[0])) { seg(cur, a, y0, y1); seg(a, b, y0 + h, y1); cur = b; } seg(cur, z1, y0, y1);
+}
+// 壁ぎわの木の棚(ys の高さに板。板の下に光)。face: 物を置く面の向き(+z/-z/+x/-x を 'n','s','e','w' ではなく [nx,nz] で)
+function shelfUnit(x0, x1, z0, z1, y0, ys) {
+  const alongX = x1 - x0 >= z1 - z0, top = ys[ys.length - 1] + 1.1;
+  if (alongX) { for (const x of [x0, x1 - 0.12]) BX(x, x + 0.12, y0, y0 + top, z0, z1, WAL); } else { for (const z of [z0, z1 - 0.12]) BX(x0, x1, y0, y0 + top, z, z + 0.12, WAL); }
+  for (const y of ys) { BX(x0, x1, y0 + y - 0.08, y0 + y, z0, z1, WAL); if (alongX) BX(x0 + 0.15, x1 - 0.15, y0 + y - 0.11, y0 + y - 0.08, z0 + 0.1, z1 - 0.1, 0xfff1d8, 'glow'); else BX(x0 + 0.1, x1 - 0.1, y0 + y - 0.11, y0 + y - 0.08, z0 + 0.15, z1 - 0.15, 0xfff1d8, 'glow'); }
+  BX(x0, x1, y0 + top - 0.1, y0 + top, z0, z1, WAL);
+  VOL(x0, x1, z0, z1, y0, y0 + top); radarAdd(x0, x1, z0, z1, y0);
+}
+// 商品の模型
+const tub = (x, z, y, col, h = 0.62) => { cyl('gym', 0.27, 0.27, h, x, y + h / 2, z, col, 12); cyl('gym', 0.28, 0.28, 0.09, x, y + h + 0.04, z, col === 0x151517 ? 0xc9cfd8 : 0x151517, 12); BX(x - 0.18, x + 0.18, y + h * 0.35, y + h * 0.6, z + 0.25, z + 0.28, col === 0x151517 ? 0xffffff : 0x151517); };
+const bottle = (x, z, y, col, h = 0.55) => { cyl('gym', 0.1, 0.11, h, x, y + h / 2, z, col, 8); cyl('gym', 0.055, 0.055, 0.12, x, y + h + 0.06, z, 0x1a1b1e, 6); };
+const shaker = (x, z, y, col) => { cyl('gym', 0.16, 0.14, 0.62, x, y + 0.31, z, col, 10); cyl('gym', 0.17, 0.17, 0.14, x, y + 0.69, z, 0x111214, 10); };
+const pBar = (x, z, y, col) => { BX(x - 0.3, x + 0.3, y, y + 0.08, z - 0.1, z + 0.1, col); BX(x - 0.12, x + 0.12, y + 0.08, y + 0.085, z - 0.06, z + 0.06, 0xffffff); };
+const shoe = (x, z, y, col, alongX = true) => { if (alongX) { BX(x - 0.48, x + 0.48, y, y + 0.1, z - 0.19, z + 0.19, 0xf4f4f2); BX(x - 0.44, x + 0.3, y + 0.1, y + 0.36, z - 0.17, z + 0.17, col); BX(x + 0.3, x + 0.46, y + 0.1, y + 0.24, z - 0.16, z + 0.16, col); } else { BX(x - 0.19, x + 0.19, y, y + 0.1, z - 0.48, z + 0.48, 0xf4f4f2); BX(x - 0.17, x + 0.17, y + 0.1, y + 0.36, z - 0.44, z + 0.3, col); BX(x - 0.16, x + 0.16, y + 0.1, y + 0.24, z + 0.3, z + 0.46, col); } };
+const cap = (x, z, y, col) => { const g = new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2); g.translate(x, y, z); bag('gym', colorize(g, col)); BX(x - 0.22, x + 0.22, y, y + 0.03, z + 0.2, z + 0.5, col); };
+const toteBag = (x, z, y, col) => { BX(x - 0.42, x + 0.42, y, y + 0.7, z - 0.16, z + 0.16, col); rodW([x - 0.22, y + 0.7, z], [x, y + 1.05, z], 0.025, col); rodW([x + 0.22, y + 0.7, z], [x, y + 1.05, z], 0.025, col); };
+// 近づくと横にすべって開く扉(スタッフ用)。axis 'x' は x=c の壁(扉は z 方向にすべる)、dir はすべる向き
+const L_DOORS = [];
+function lDoor(axis, c, a0, a1, y, h, col, dir = 1) {
+  const w = a1 - a0, g = axis === 'x' ? new THREE.BoxGeometry(0.14, h, w - 0.04) : new THREE.BoxGeometry(w - 0.04, h, 0.14);
+  const m = new THREE.Mesh(g, toon(col)); m.position.set(axis === 'x' ? c : (a0 + a1) / 2, y + h / 2, axis === 'x' ? (a0 + a1) / 2 : c); scene.add(m);
+  for (const s of [-1, 1]) { const hd = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? 0.06 : 0.08, 1.1, axis === 'x' ? 0.08 : 0.06), toon(STEEL)); hd.position.set(axis === 'x' ? s * 0.11 : -dir * (w / 2 - 0.4), 0, axis === 'x' ? -dir * (w / 2 - 0.4) : s * 0.11); m.add(hd); }
+  const D = { axis, c, a0, a1, y, h, dir, k: 0, m, base: axis === 'x' ? m.position.z : m.position.x };
+  addVol(axis === 'x' ? c - 0.1 : a0, axis === 'x' ? c + 0.1 : a1, axis === 'x' ? a0 : c - 0.1, axis === 'x' ? a1 : c + 0.1, () => (D.k > 0.6 ? -99 : y + h), y, 'sdoor');
+  L_DOORS.push(D); return D;
+}
+// 自動ドア(ガラス2枚。近くに人が来ると左右にすべって開く。上にセンサー)
+const L_ADOORS = [];
+function autoDoorX(z, x0, x1, y0, h = 4.6) {
+  const m = (x0 + x1) / 2, dh = 3.7;
+  BX(x0, x1, y0 + dh, y0 + h, z - 0.15, z + 0.15, 0x16171a); BX(m - 0.35, m + 0.35, y0 + 3.45, y0 + dh, z + 0.15, z + 0.3, 0x16171a);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0xff4a3a })); lamp.position.set(m, y0 + 3.53, z + 0.31); scene.add(lamp);
+  for (const x of [x0, x1]) BX(x - 0.08, x + 0.08, y0, y0 + dh, z - 0.1, z + 0.1, 0x16171a);
+  BX(x0 - 0.3, x1 + 0.3, y0 + 0.005, y0 + 0.03, z + 0.25, z + 1.8, 0x1a1b1e); BX(x0 - 0.3, x1 + 0.3, y0 + 0.005, y0 + 0.03, z - 1.8, z - 0.25, 0x1a1b1e);
+  const glass = new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.25, depthWrite: false }), fr = toon(0x16171a), bar = toon(0xd9dde3);
+  const leaf = (a, b, edge) => {
+    const g = new THREE.Group(), w = b - a;
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, dh - 0.1, 0.05), glass); gl.position.y = dh / 2; g.add(gl);
+    for (const [bw, bh, bx, by] of [[w, 0.08, 0, 0.04], [w, 0.08, 0, dh - 0.04], [0.08, dh, -w / 2 + 0.04, dh / 2], [0.08, dh, w / 2 - 0.04, dh / 2]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.09), fr); f.position.set(bx, by, 0); g.add(f); }
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.08, 0.1), bar); hb.position.set(0, 1.55, 0); g.add(hb);
+    g.position.set((a + b) / 2, y0, z + 0.14); scene.add(g); return g;
+  };
+  const D = { x0, x1, m, z, y: y0, k: 0, hold: 0, lamp, l: leaf(x0 + 0.08, m), r: leaf(m, x1 - 0.08) };
+  D.lx = D.l.position.x; D.rx = D.r.position.x;
+  addVol(x0, x1, z - 0.2, z + 0.2, () => (D.k > 0.7 ? -99 : y0 + dh), y0, 'sdoor'); VOL(x0, x1, z - 0.2, z + 0.2, y0 + dh, y0 + h);
+  L_ADOORS.push(D); return D;
+}
 // ---------------- 新しいマシン(前のジムにない形) ----------------
 function lGlute(x, z, ry, y0) {
   place(x, y0, z, ry); stackTower(0, -0.72, 2.0);
@@ -277,7 +387,7 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
   // 外の地面(念のため)
   floorT('lConc', -60, -60, LW + 60, 0, LY1 - 0.02, 8); floorT('lConc', -60, LD, LW + 60, LD + 60, LY1 - 0.02, 8);
   // ----- 外壁(地下3階から地下1階の天井まで) -----
-  wallX(0, 0, LW, LY3, LC1, [], 0.5); wallX(LD, 0, LW, LY3, LC1, [], 0.5); wallZ(0, 0, LD, LY3, LC1, [], 0.5); wallZ(LW, 0, LD, LY3, LC1, [], 0.5);
+  wallX(0, 0, LW, LY3, LY1, [], 0.5); wallX(0, 0, LW, LY1, LC1, [[45, 51, 4.4]], 0.5); wallX(LD, 0, LW, LY3, LC1, [], 0.5); wallZ(0, 0, LD, LY3, LC1, [], 0.5); wallZ(LW, 0, LD, LY3, LC1, [], 0.5);
   concWalls(LY2, LC2); concWalls(LY3, LC3);
   // ----- エレベーターの昇降路(全部の階で壁。南に扉) -----
   for (const fy of [LY1, LY2, LY3]) {
@@ -343,11 +453,9 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
   // 床(場所ごとに貼りかえ)
   floorT('lStone', 0, 54, LW, LD, Y + 0.012, 6);           // 商業ビルの通路
   floorT('lMetal', 42, 46, 54, 54, Y + 0.013, 2);          // 入口トンネル
-  floorT('lOak', 0, 36, 34, 54, Y + 0.012, 4);             // スムージーバー
-  floorT('lOak', 62, 36, 93, 54, Y + 0.012, 4);            // ショップ
-  floorT('gTile', 0, 17, 26, 36, Y + 0.012, 1.6);          // ロッカー
-  floorT('gTileW', 0, 8, 26, 17, Y + 0.012, 1.4);          // トイレ・パウダールーム
-  floorT('gSlate', 0, 0, 26, 8, Y + 0.012, 1.6);           // シャワー
+  floorT('lWal', 0, 36, 34, 54, Y + 0.012, 4);             // スムージーバー(こげ茶の床)
+  floorT('lWal', 62, 36, 93, 54, Y + 0.012, 4);            // ショップ
+  floorT('lRub', 0, 0, 26, 36, Y + 0.012, 2.5);           // パーソナルスタジオ
   floorT('lRub', 70, 0, 93, 36, Y + 0.012, 2.5);           // 有酸素
   floorT('lMetal', 93, 30, 96, 54, Y + 0.012, 2);          // 隠し通路
   BX(47.8, 48.2, Y + 0.013, Y + 0.035, 46, 54, GLOWC, 'glow');   // トンネルの床の光の線
@@ -365,6 +473,12 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
   wallX(54, 0, LW, Y, LC1, [[4, 32, 4.6], [42, 54, 6.0], [62, 68, 4.6], [68, 72, 4.4], [72, 93, 4.6], [93, 96, 4.6]], 0.4, 0x1a1b1e);
   for (const [a, b] of [[62, 68], [72, 93]]) { BX(a, b, Y, Y + 4.6, 53.95, 54.05, 0xbfe6ff, 'glassWall'); VOL(a, b, 53.8, 54.2, Y, Y + 4.6); radarAdd(a, b, 53.8, 54.2, Y); }
   BX(93, 96, Y, Y + 4.6, 53.8, 54.2, 0x1a1b1e); VOL(93, 96, 53.8, 54.2, Y, Y + 4.6); radarAdd(93, 96, 53.8, 54.2, Y);
+  // 売店の正面もガラスにして、通路からの入口は開かない自動ドア(中のジムからだけ入れる)
+  for (const [a, b] of [[4, 16], [20, 32]]) { BX(a, b, Y, Y + 4.6, 53.95, 54.05, 0xbfe6ff, 'glassWall'); VOL(a, b, 53.8, 54.2, Y, Y + 4.6); radarAdd(a, b, 53.8, 54.2, Y); }
+  for (let x = 4; x <= 32; x += 4) if (x !== 16 && x !== 20) BX(x - 0.06, x + 0.06, Y, Y + 4.6, 53.9, 54.1, 0x16171a);
+  BX(4, 32, Y + 4.5, Y + 4.6, 53.85, 54.15, 0x16171a);
+  for (let x = 62; x <= 93; x += 3.1) BX(x - 0.06, x + 0.06, Y, Y + 4.6, 53.9, 54.1, 0x16171a);
+  autoDoorX(54, 16, 20, Y); autoDoorX(54, 68, 72, Y);
   quad('lLogo', 48, 8.0, 54.25, 0, 1, 10, 2.5, null);
   lSign('SMOOTHIE BAR', 6, 18, 5.6, 54.25, 0, 1); lSign('APPAREL SHOP', 6, 78, 5.6, 54.25, 0, 1);
   // ----- 入口:宇宙船のような光のトンネル(八角形の枠が並ぶ) -----
@@ -398,23 +512,42 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
   BX(34.2, 35.4, Y, Y + 1.2, 47, 53, 0x1a1b1e); VOL(34.2, 35.4, 47, 53, Y, Y + 1.2);
   mannequin(58, 50, Y, 0, 0x111214); mannequin(60, 48, Y, 0, 0xe8e6e0); lSign('NEW ARRIVAL', 3.2, 61.74, 5.0, 50, -1, 0);
   // ----- スムージーバー(西)。通路に開いていて、会員でなくても入れる -----
-  wallX(36, 0, 34, Y, LC1, [[26, 32, 4.4]], 0.35, 0x2a2b2e);
+  wallX(36, 0, 34, Y, LC1, [], 0.35, 0x2a2b2e);   // カウンターの裏は壁(通り道なし)
   wallZ(8, 36, 46, Y, LC1, [[37, 39.6, 3.6]], 0.3, 0x2a2b2e); wallX(46, 0, 8, Y, LC1, [], 0.3, 0x2a2b2e);   // カフェ裏(リフトが着く)
-  lSign('STAFF ONLY', 2.2, 8.18, 4.2, 38.3, 1, 0);
-  BX(9, 27, Y, Y + 2.2, 39, 40.4, L_OAK); BX(8.9, 27.1, Y + 2.2, Y + 2.32, 38.9, 40.5, 0xf2f2ef); VOL(9, 27, 39, 40.4, Y, Y + 2.32); radarAdd(9, 27, 39, 40.4, Y);
-  BX(8.4, 30, Y, Y + 2.0, 36.2, 37.4, 0xe6e6e3); VOL(8.4, 30, 36.2, 37.4, Y, Y + 2.0);   // 奥のカウンター
+  lSign('STAFF ONLY', 2.2, 8.18, 4.2, 38.3, 1, 0); lDoor('x', 8, 37, 39.6, Y, 3.6, 0x3a3c41, 1);
+  BX(9, 27, Y, Y + 2.2, 39, 40.4, WAL); BX(8.9, 27.1, Y + 2.2, Y + 2.32, 38.9, 40.5, 0xf2f2ef); VOL(9, 27, 39, 40.4, Y, Y + 2.32); radarAdd(9, 27, 39, 40.4, Y);
+  BX(8.4, 27.6, Y, Y + 2.0, 36.2, 37.4, 0x2a2b2e); BX(8.3, 27.7, Y + 2.0, Y + 2.08, 36.2, 37.5, 0xf2f2ef); VOL(8.4, 27.6, 36.2, 37.4, Y, Y + 2.0);   // 奥のカウンター
   for (let x = 10; x < 27; x += 2.4) { cyl('gym', 0.22, 0.25, 0.7, x, Y + 2.35, 36.8, [0x9ad8ff, 0xffd2a0, 0xb6f03c][(x | 0) % 3], 10); cyl('gym', 0.3, 0.3, 0.25, x, Y + 2.12, 36.8, 0x1a1b1e, 10); }   // ミキサー
-  BX(28, 30, Y, Y + 4.0, 36.2, 37.6, 0xd9dde3); BX(28.2, 29.8, Y + 0.3, Y + 3.8, 37.6, 37.65, 0xbfe6ff, 'glassWall');   // 冷蔵庫
+  // 飲み物の冷蔵ケース2台(中にボトルが並んで見える)
+  for (const fx0 of [27.8, 30.3]) { const fx1 = fx0 + 2.3;
+    BX(fx0, fx1, Y, Y + 4.2, 36.2, 36.4, 0x1a1b1e); BX(fx0, fx0 + 0.12, Y, Y + 4.2, 36.2, 37.7, 0x1a1b1e); BX(fx1 - 0.12, fx1, Y, Y + 4.2, 36.2, 37.7, 0x1a1b1e); BX(fx0, fx1, Y, Y + 0.35, 36.2, 37.7, 0x1a1b1e); BX(fx0, fx1, Y + 3.8, Y + 4.2, 36.2, 37.7, 0x1a1b1e);
+    BX(fx0 + 0.12, fx1 - 0.12, Y + 0.35, Y + 3.8, 36.4, 36.45, 0xeef6ff, 'glow');
+    for (const y of [0.35, 1.2, 2.05, 2.9]) { BX(fx0 + 0.12, fx1 - 0.12, Y + y, Y + y + 0.04, 36.4, 37.6, 0xc9cfd8); for (let x = fx0 + 0.35; x < fx1 - 0.2; x += 0.32) bottle(x, 37.05, Y + y + 0.04, [0x9ad8ff, 0xffd2a0, 0xb6f03c, 0xffffff, 0xff9ac8][((x * 7 + y * 3) | 0) % 5], 0.62); }
+    BX(fx0 + 0.12, fx1 - 0.12, Y + 0.35, Y + 3.8, 37.66, 37.7, 0xbfe6ff, 'glassWall'); VOL(fx0, fx1, 36.2, 37.7, Y, Y + 4.2); radarAdd(fx0, fx1, 36.2, 37.7, Y); }
+  lSign('DRINKS', 3.0, 29.45, 4.75, 37.72, 0, 1);
   quad('lMenu', 18, 5.6, 36.2, 0, 1, 6.4, 4.8, null);
   for (let x = 11; x < 27; x += 2.6) lStool(x, 41.4, Y);
   for (const x of [11, 17, 23]) { const g = new THREE.CylinderGeometry(0.5, 0.25, 0.6, 10); g.translate(x, LC1 - 3.0, 39.7); bag('glow', colorize(g, 0xffe6bf)); BX(x - 0.02, x + 0.02, LC1 - 2.7, LC1, 39.68, 39.72, 0x111111); }
   lSofa(1, 9, 47, 49, Y, 'w'); lSofa(1, 9, 50, 52.6, Y, 'w'); roundTable(5.5, 48.5 + 1.4, Y, 0.8);
-  for (const [x, z] of [[14, 46], [20, 46], [26, 46], [14, 50.5], [20, 50.5], [26, 50.5]]) { roundTable(x, z, Y, 0.85); lStool(x - 1.3, z, Y); lStool(x + 1.3, z, Y); }
+  // 写真のような白いソファ(コンクリートの台)と白い石の腰かけ、四角い鉢
+  wSofa(8.6, 15.2, 51.5, 53.7, Y, 's'); wSofa(20.8, 27.4, 51.5, 53.7, Y, 's'); planterBox(28.9, 52.6, Y);
+  for (const x of [10.6, 13.6, 22.6, 25.6]) pebble(x, 49.4, Y);
+  // プロテイン・サプリの棚(東の壁)と、プロテインバーとシェーカーの台
+  shelfUnit(32.4, 33.8, 46, 53.4, Y, [0.6, 1.6, 2.6, 3.6]);
+  for (const [y, k] of [[0.6, 0], [1.6, 1], [2.6, 2], [3.6, 3]]) for (let z = 46.6; z < 53; z += 0.75) { if (k < 2) tub(33.1, z, Y + y, [0x151517, 0xf2f2ef, 0x6a6e76][((z * 3) | 0 + k) % 3], k ? 0.55 : 0.68); else if (k === 2) shaker(33.1, z, Y + y, [0x151517, 0xeeede8][((z * 2) | 0) % 2]); else bottle(33.1, z, Y + y, [0x111214, 0xc9cfd8, 0xeeede8][((z * 4) | 0) % 3], 0.6); }
+  lSign('PROTEIN & SUPPLEMENTS', 5.6, 32.35, 5.6, 49.7, -1, 0);
+  { const x0 = 27.2, x1 = 31.2, z0 = 43.4, z1 = 45.4; BX(x0, x1, Y, Y + 1.6, z0, z1, WAL); BX(x0 - 0.05, x1 + 0.05, Y + 1.6, Y + 1.7, z0 - 0.05, z1 + 0.05, 0xf2f2ef); VOL(x0, x1, z0, z1, Y, Y + 1.7); radarAdd(x0, x1, z0, z1, Y);
+    for (let x = x0 + 0.5; x < x1 - 0.3; x += 0.7) for (const z of [z0 + 0.35, z0 + 0.65]) pBar(x, z, Y + 1.7, [0x151517, 0x8a6a44, 0xc9cfd8][((x * 3) | 0) % 3]);
+    for (let x = x0 + 0.4; x < x1 - 0.2; x += 0.6) shaker(x, z1 - 0.5, Y + 1.7, [0x151517, 0xeeede8, 0x6a6e76][((x * 5) | 0) % 3]); }
+  panelX(36, 8, 34, Y, LC1, 1); panelZ(34, 36, 54, Y, LC1, -1, [[40, 44.6, 4.4]]); panelZ(0, 46, 54, Y, LC1, 1);
   plant(31.5, 38.5, Y); plant(1.6, 44.8, Y, 0.9);
   lSign('LOUNGE', 3.0, 0.3, 5.0, 50, 1, 0);
   // カフェ裏(荷物用リフトの到着場所)
   for (let z = 43; z < 46; z += 1.2) { BX(1, 3, Y, Y + 1.0, z, z + 1.0, [0x8a6a44, 0x7a5c3a][(z * 10 | 0) % 2]); VOL(1, 3, z, z + 1.0, Y, Y + 1.0); }
   BX(6.6, 7.8, Y, Y + 3.0, 43.2, 45.8, 0xd9dde3); VOL(6.6, 7.8, 43.2, 45.8, Y, Y + 3.0);
+  // スタッフ用スペース:在庫の棚とカップ
+  shelfUnit(3.4, 6.4, 45.2, 45.9, Y, [0.6, 1.6, 2.6]); for (let x = 3.7; x < 6.2; x += 0.55) { tub(x, 45.55, Y + 0.6, 0x151517, 0.5); cyl('gym', 0.18, 0.15, 0.5, x, Y + 1.85, 45.55, 0xeeede8, 8); BX(x - 0.2, x + 0.2, Y + 2.6, Y + 3.0, 45.3, 45.8, 0x8a6a44); }
+  lSign('STAFF ROOM', 2.4, 4.5, 4.6, 36.2, 0, 1);
   // ----- アパレルショップ(東) -----
   wallX(36, 62, 93, Y, LC1, [[74, 80, 4.4]], 0.35, 0x2a2b2e);
   wallZ(93, 0, 54, Y, LC1, [[L_PD.z0, L_PD.z1, 3.6]], 0.35, 0x2a2b2e);
@@ -435,6 +568,18 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
     if (z0 < 46) mirrorZ(92.8, z0 + 0.5, z1 - 0.5, Y + 0.4, Y + 4.4, -1);
   }
   lSign('FITTING ROOM', 4.0, 85.9, 5.6, 44, -1, 0);
+  // 少しシックに:灰色のパネルの壁、光る文字、木の棚に靴・帽子・バッグ・ボトルの模型
+  panelX(36, 62, 86, Y, LC1, 1, [[74, 80, 4.4]]); panelZ(62, 36, 54, Y, LC1, 1, [[40, 44.6, 4.4]]);
+  quad('lGlogo', 62.35, 7.0, 49.5, 1, 0, 8, 3.0, null);
+  shelfUnit(80.4, 85.8, 36.2, 37.4, Y, [0.6, 1.5, 2.4, 3.3, 4.2]);
+  [0.6, 1.5, 2.4, 3.3].forEach((y, r) => { for (let x = 81.0; x < 85.4; x += 1.15) shoe(x, 36.85, Y + y, [0x111214, 0xeeede8, 0x6a6e76, 0xb8ab94][(r + ((x * 2) | 0)) % 4]); });
+  for (let x = 81.2; x < 85.6; x += 0.9) cap(x, 36.7, Y + 4.2, [0x111214, 0xeeede8, 0x4b5240][((x * 3) | 0) % 3]);
+  lSign('SHOES', 2.4, 83.1, 6.0, 36.25, 0, 1);
+  shelfUnit(69.8, 74, 36.2, 37.4, Y, [0.6, 1.7, 2.8, 3.9]);
+  for (let x = 70.4; x < 73.6; x += 1.0) { toteBag(x, 36.8, Y + 0.6, [0x111214, 0xe8e6e0, 0x8d8e8c][((x * 2) | 0) % 3]); cap(x, 36.75, Y + 1.7, [0x111214, 0xeeede8][((x * 3) | 0) % 2]); }
+  for (let x = 70.3; x < 73.7; x += 0.55) { shaker(x, 36.8, Y + 2.8, [0x151517, 0xeeede8][((x * 4) | 0) % 2]); bottle(x, 36.8, Y + 3.9, [0x111214, 0xc9cfd8][((x * 4) | 0) % 2], 0.55); }
+  lSign('ACCESSORIES', 3.2, 71.9, 6.0, 36.25, 0, 1);
+  pebble(88.5, 52, Y); planterBox(91.6, 52.4, Y, 0.85);
   {   // 押し扉(鏡に見える板)。押すと北へすべって開く
     const mm = new THREE.MeshBasicMaterial({ map: MIRROR_T }), dk = toon(0x2a2b2e), g = new THREE.BoxGeometry(0.16, 3.6, L_PD.z1 - L_PD.z0), m = new THREE.Mesh(g, [mm, mm, dk, dk, dk, dk]);
     m.position.set(L_PD.x, Y + 1.8, (L_PD.z0 + L_PD.z1) / 2); scene.add(m); L_PD.m = m; L_PD.z = m.position.z;
@@ -444,27 +589,124 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
   for (let z = 34; z < 53; z += 6) BX(95.4, 95.7, Y + 3.6, Y + 3.7, z, z + 2.5, 0xffe6bf, 'glow');
   for (const z of [32, 36, 40]) { BX(93.25, 94.0, Y, Y + 1.2, z, z + 1.4, 0x5a4a30); VOL(93.25, 94.0, z, z + 1.4, Y, Y + 1.2); }
   stairs(L_SS);
-  // ----- 北:ロッカー・パウダールーム・シャワー・トイレ(西) -----
+  // ----- 西:パーソナルスタジオ(前のロッカー・シャワーの場所。新しいロッカー・シャワーはエレベーターの奥へ移した) -----
   wallZ(26, 0, 36, Y, LC1, [[24, 28.4, 4.2]], 0.35, 0x2a2b2e);
-  wallX(17, 0, 26, Y, LC1, [[4, 7, 3.6], [18, 22, 3.6]], 0.3, 0x2a2b2e); wallX(8, 0, 26, Y, LC1, [[20, 23, 3.6]], 0.3, 0x2a2b2e); wallZ(12, 8, 17, Y, LC1, [], 0.3, 0x2a2b2e);
-  lSign('LOCKER ROOM', 4.0, 26.2, 5.2, 26.2, 1, 0); lSign('POWDER ROOM', 3.4, 20, 4.2, 17.17, 0, 1); lSign('TOILET', 2.4, 5.5, 4.2, 17.17, 0, 1); lSign('SHOWER', 2.6, 21.5, 4.2, 8.17, 0, 1);
-  for (const z of [21, 27, 33]) {   // ロッカーの列(両面)
-    BX(2, 20, Y, Y + 4.6, z - 0.8, z + 0.8, 0x16171a); VOL(2, 20, z - 0.8, z + 0.8, Y, Y + 4.6); radarAdd(2, 20, z - 0.8, z + 0.8, Y);
-    quad('lLocker', 11, Y + 2.3, z + 0.82, 0, 1, 18, 4.4, [0, 0, 4.5, 1]); quad('lLocker', 11, Y + 2.3, z - 0.82, 0, -1, 18, 4.4, [0, 0, 4.5, 1]);
-    BX(4, 18, Y, Y + 0.7, z + 1.5, z + 2.3, 0x45474c); VOL(4, 18, z + 1.5, z + 2.3, Y, Y + 0.7);
-  }
+  wallX(18, 0, 26, Y, LC1, [[18, 22, 3.6]], 0.3, 0x2a2b2e);
+  lSign('PERSONAL STUDIO', 4.6, 26.2, 5.2, 26.2, 1, 0); lSign('PERSONAL STUDIO', 4.0, 20, 4.4, 18.18, 0, 1);
+  panelX(36, 0, 26, Y, LC1, -1, [[26, 32, 4.4]]);
+  mirrorZ(0, 19, 34, Y + 0.3, Y + 5.6, 1); mirrorX(0, 1, 24, Y + 0.3, Y + 5.6, 1);
+  adjBench(7, 26, Y, 0); adjBench(12, 26, Y, 1); adjBench(17, 26, Y, 0);
+  dumbbellRack(3, 18, 33.4, Y);
   BX(21.4, 25.6, Y, Y + 4.0, 34.6, 35.75, 0xe6e6e3); quad('lCloth', 23.5, Y + 2.8, 34.58, 0, -1, 4.0, 1.6, null); quad('lShoe', 23.5, Y + 1.1, 34.58, 0, -1, 4.0, 1.4, null); VOL(21.4, 25.6, 34.6, 35.75, Y, Y + 4.0);   // レンタルウェアの棚
-  for (let x = 1; x < 25; x += 3.4) showerBooth(x, x + 3.2, 0.3, 3.6, Y);
-  for (let x = 0.5; x < 11; x += 3.7) toiletStall(x, x + 3.5, 8.2, 11.6, Y);
-  sinkRow('z', 11.8, 12.4, 16.6, Y, 2, -1);
-  sinkRow('x', 8.2, 12.6, 19.5, Y, 2, 1);   // パウダールーム:鏡と化粧台
-  for (let x = 14.5; x < 19; x += 3) { lStool(x, 11.2, Y); BX(x - 0.1, x + 0.1, Y + 1.4, Y + 1.9, 8.5, 8.75, 0x2a2c31); }
-  lSofa(12.6, 17.4, 15.4, 16.8, Y, 's', 0xd9c7c7); BX(23.6, 25.6, Y, Y + 2.6, 9, 11, 0xe6e6e3); VOL(23.6, 25.6, 9, 11, Y, Y + 2.6);
+  powerRack(8, 6, Y);
+  for (const [x, z] of [[17, 7], [21.5, 7], [17, 12.5], [21.5, 12.5]]) BX(x - 1.6, x + 1.6, Y + 0.012, Y + 0.05, z - 2.4, z + 2.4, 0x1a1b1e);   // ヨガマット
+  for (let x = 14.5; x < 24; x += 1.4) { cyl('gym', 0.36, 0.36, 0.55, x, Y + 0.4, 16.6, 0x151517, 10); rodW([x - 0.2, Y + 0.7, 16.6], [x + 0.2, Y + 0.7, 16.6], 0.06, 0x151517); }   // ケトルベル
+  VOL(14, 24.2, 16.2, 17.0, Y, Y + 0.9);
+  for (const z of [6, 27]) lLine(2, 24, z, LC1 - 0.6);
+
+  // ----- エレベーターの奥:ラウンジ(写真1:灰色のパネルの壁、こげ茶の床、白いソファ、白い石の腰かけ、光る文字) -----
+  floorT('lWal', 26.2, 0.2, 70, 13, Y + 0.013, 4);
+  panelX(0, 26.2, 70, Y, LC1, 1, [[45, 51, 4.4]]); panelZ(26, 0, 13, Y, LC1, 1);
+  quad('lGlogo', 48, 7.2, 0.5, 0, 1, 10, 3.75, null);
+  BX(45, 51, Y + 4.4, Y + 4.55, 0.25, 0.4, GLOWC, 'glow');
+  lSign('LOCKER ROOM', 3.4, 48, 5.0, 0.48, 0, 1);
+  wSofa(27, 35, 0.4, 2.7, Y, 'n'); planterBox(36.3, 1.5, Y); wSofa(37.6, 44.2, 0.4, 2.7, Y, 'n');
+  wSofa(51.8, 58.4, 0.4, 2.7, Y, 'n'); planterBox(59.7, 1.5, Y); wSofa(61, 69.4, 0.4, 2.7, Y, 'n');
+  for (const x of [29.5, 33, 40, 43]) pebble(x, 5.0, Y); for (const x of [54, 57.5, 64, 67.5]) pebble(x, 5.0, Y);
+  for (let x = 30; x < 68; x += 5) cyl('glow', 0.22, 0.22, 0.02, x, LC1 - 0.03, 8.5, 0xfff3dc, 10);
+
+  // ----- ラウンジの奥(建物の外へ少し出す):ロッカールーム → シャワー・パウダールーム・トイレ -----
+  const RC = Y + 6.5, WG = 0x55575b;
+  // 外の壁と天井
+  wallX(-22, 23.4, 72.6, Y, RC + 0.4, [], 0.4, 0x2a2b2e); wallZ(23.6, -22, 0, Y, RC + 0.4, [], 0.4, 0x2a2b2e); wallZ(72.4, -22, 0, Y, RC + 0.4, [], 0.4, 0x2a2b2e);
+  BX(23.4, 72.6, RC, RC + 0.4, -22.2, -0.2, 0xd6d6d2); VOL(23.4, 72.6, -22.2, -0.2, RC, RC + 0.4, 'ceil');
+  // ロッカールームと奥の3部屋の仕切り
+  wallX(-11, 23.6, 72.4, Y, RC, [[28, 31.6, 4.2], [44, 52, 4.2], [64.4, 68, 4.2]], 0.3, WG);
+  wallZ(39, -22, -11, Y, RC, [], 0.3, WG); wallZ(57, -22, -11, Y, RC, [], 0.3, WG);
+  // 床
+  floorT('lCarp', 23.8, -10.85, 72.2, -0.2, Y + 0.012, 3);
+  floorT('lDTile', 23.8, -21.8, 38.85, -11.15, Y + 0.012, 2.6); floorT('lDTile', 57.15, -21.8, 72.2, -11.15, Y + 0.012, 2.6);
+  floorT('lCarp', 39.15, -21.8, 56.85, -11.15, Y + 0.012, 3);
+  for (let x = 27; x < 72; x += 4.5) for (const z of [-3, -8]) cyl('glow', 0.2, 0.2, 0.02, x, RC - 0.02, z, 0xfff3dc, 10);
+  // --- ロッカールーム(写真2・3:濃い灰色のロッカー、黒いカードキー) ---
+  const locker = (x0, x1, z0, z1, h, faces) => {
+    BX(x0, x1, Y, Y + h, z0, z1, 0x2b2c2f); BX(x0 - 0.02, x1 + 0.02, Y + h, Y + h + 0.06, z0 - 0.02, z1 + 0.02, 0x1d1e20);
+    for (const f of faces) { const L = f[0] ? z1 - z0 : x1 - x0, px = f[0] > 0 ? x1 + 0.01 : f[0] < 0 ? x0 - 0.01 : (x0 + x1) / 2, pz = f[1] > 0 ? z1 + 0.01 : f[1] < 0 ? z0 - 0.01 : (z0 + z1) / 2; quad('lLockG', px, Y + h / 2, pz, f[0], f[1], L, h, [0, 0, L / 2.4, h / 2.4]); }
+    VOL(x0, x1, z0, z1, Y, Y + h); radarAdd(x0, x1, z0, z1, Y);
+  };
+  locker(23.8, 25.3, -10.6, -0.6, 4.8, [[1, 0]]); locker(70.7, 72.2, -10.6, -0.6, 4.8, [[-1, 0]]);
+  locker(31.6, 43, -10.85, -9.6, 4.8, [[0, 1]]); locker(52.4, 64.4, -10.85, -9.6, 4.8, [[0, 1]]);
+  locker(30.5, 41.5, -6.3, -4.9, 4.4, [[0, 1], [0, -1]]); locker(54.5, 65.5, -6.3, -4.9, 4.4, [[0, 1], [0, -1]]);
+  for (const [x0, x1] of [[31.5, 40.5], [55.5, 64.5]]) for (const z of [-3.3, -8.0]) { BX(x0, x1, Y, Y + 0.55, z - 0.35, z + 0.35, 0x1d1e20); BX(x0 - 0.05, x1 + 0.05, Y + 0.55, Y + 0.72, z - 0.42, z + 0.42, WAL); VOL(x0, x1, z - 0.4, z + 0.4, Y, Y + 0.72); }
+  // 黒い枠のハンガーラック
+  { const x0 = 26.5, x1 = 29.5, z = -2.0; for (const x of [x0, x1]) rodW([x, Y, z], [x, Y + 4.2, z], 0.05, 0x111214); rodW([x0, Y + 4.2, z], [x1, Y + 4.2, z], 0.05, 0x111214); rodW([x0, Y + 0.05, z], [x1, Y + 0.05, z], 0.05, 0x111214);
+    for (let x = x0 + 0.5; x < x1 - 0.3; x += 0.6) { BX(x - 0.04, x + 0.04, Y + 2.4, Y + 4.0, z - 0.5, z + 0.5, [0xeeede8, 0x2b2c2f, 0x8d8e8c][((x * 5) | 0) % 3]); } VOL(x0 - 0.1, x1 + 0.1, z - 0.55, z + 0.55, Y, Y + 4.2); }
+  planterBox(68.6, -1.6, Y, 0.8);
+  lSign('SHOWER', 2.6, 29.8, 4.9, -10.83, 0, 1); lSign('POWDER ROOM', 3.4, 48, 4.9, -10.83, 0, 1); lSign('TOILET', 2.4, 66.2, 4.9, -10.83, 0, 1);
+  // --- シャワー(西):1つずつ区切った個室。手前が着がえ、奥がシャワー(黒いカーテン) ---
+  quad('lDTileW', 31.4, Y + RC / 2, -21.78, 0, 1, 15.2, RC - Y, [0, 0, 15.2 / 2.6, (RC - Y) / 2.6]);
+  for (let k = 0; k <= 4; k++) { const x = 24.0 + k * 3.72; BX(x - 0.1, x + 0.1, Y, RC, -22, -15, 0x4d4f53); VOL(x - 0.1, x + 0.1, -22, -15, Y, RC); if (k > 0 && k < 4) { quad('lDTileW', x - 0.11, Y + RC / 2, -18.5, -1, 0, 7, RC - Y, [0, 0, 7 / 2.6, (RC - Y) / 2.6]); quad('lDTileW', x + 0.11, Y + RC / 2, -18.5, 1, 0, 7, RC - Y, [0, 0, 7 / 2.6, (RC - Y) / 2.6]); } }
+  for (let k = 0; k < 4; k++) {
+    const x0 = 24.1 + k * 3.72, x1 = x0 + 3.52, cx = (x0 + x1) / 2;
+    // 入口の壁(真ん中があいている)と半分あいた黒いカーテン
+    BX(x0, x0 + 0.55, Y, RC, -15.1, -14.9, 0x4d4f53); BX(x1 - 0.55, x1, Y, RC, -15.1, -14.9, 0x4d4f53); BX(x0 + 0.55, x1 - 0.55, Y + 4.6, RC, -15.1, -14.9, 0x4d4f53);
+    VOL(x0, x0 + 0.55, -15.15, -14.85, Y, RC); VOL(x1 - 0.55, x1, -15.15, -14.85, Y, RC); VOL(x0 + 0.55, x1 - 0.55, -15.15, -14.85, Y + 4.6, RC);
+    rodW([x0 + 0.55, Y + 4.5, -15.2], [x1 - 0.55, Y + 4.5, -15.2], 0.025, STEEL);
+    for (let i = 0; i < 4; i++) BX(x1 - 0.6 - (i + 1) * 0.2, x1 - 0.6 - i * 0.2 + 0.03, Y + 0.25, Y + 4.45, -15.34 + (i % 2) * 0.08, -15.24 + (i % 2) * 0.08, 0x111113);
+    // 着がえの所:小さな木のベンチとフック
+    BX(x1 - 0.9, x1 - 0.1, Y, Y + 0.9, -18.0, -15.6, WAL); VOL(x1 - 0.9, x1 - 0.1, -18.0, -15.6, Y, Y + 0.9);
+    for (const z of [-17.4, -16.4]) BX(x0 + 0.1, x0 + 0.25, Y + 3.3, Y + 3.45, z - 0.05, z + 0.05, STEEL);
+    BX(x0 + 0.1, x0 + 0.14, Y + 2.0, Y + 3.2, -17.6, -16.9, 0xeeede8);   // 掛けたタオル
+    // 奥のシャワー:段差・黒いカーテン・水栓・棚のボトル
+    BX(x0, x1, Y, Y + 0.1, -22, -18.6, 0x3a3c40); floorT('lDTile', x0, -21.9, x1, -18.6, Y + 0.105, 1.3);
+    rodW([x0 + 0.1, Y + 5.0, -18.6], [x1 - 0.1, Y + 5.0, -18.6], 0.03, STEEL);
+    for (let i = 0; i < 7; i++) BX(x0 + 0.12 + i * 0.2, x0 + 0.35 + i * 0.2, Y + 0.4, Y + 4.95, -18.72 + (i % 2) * 0.1, -18.62 + (i % 2) * 0.1, 0x0d0d0f);
+    rodW([cx, Y + 4.8, -21.95], [cx, Y + 4.8, -21.4], 0.04, STEEL); cyl('gym', 0.32, 0.26, 0.06, cx, Y + 4.74, -21.3, STEEL, 14);
+    BX(cx - 0.3, cx + 0.3, Y + 2.3, Y + 2.6, -21.95, -21.82, STEEL); rodW([cx + 0.7, Y + 1.6, -21.9], [cx + 0.7, Y + 4.0, -21.9], 0.025, STEEL);
+    BX(cx - 1.2, cx - 0.5, Y + 2.9, Y + 2.95, -21.95, -21.6, STEEL); [0xeeede8, 0x2b2c2f, 0x9aa0a8].forEach((c, i) => cyl('gym', 0.08, 0.08, 0.38, cx - 1.1 + i * 0.22, Y + 3.15, -21.75, c, 8));
+    cyl('glow', 0.22, 0.22, 0.02, cx, RC - 0.02, -20.2, 0xfff3dc, 10); cyl('glow', 0.18, 0.18, 0.02, cx, RC - 0.02, -16.8, 0xfff3dc, 10);
+  }
+  // 通路:タオルの棚
+  BX(23.8, 24.8, Y, Y + 3.6, -14.4, -11.6, WAL); for (let y = 0.9; y < 3.6; y += 0.9) for (let z = -14.1; z < -11.8; z += 0.7) BX(23.85, 24.75, Y + y, Y + y + 0.35, z, z + 0.55, 0xf2f2ef); VOL(23.8, 24.8, -14.4, -11.6, Y, Y + 3.6);
+  // --- パウダールーム(真ん中):写真2の洗面台(白い天板、木の引き出し、下が光る、明かりつきの鏡) ---
+  { const x0 = 39.8, x1 = 56.2, zw = -21.85;
+    BX(x0, x1, Y + 0.75, Y + 2.0, zw, zw + 1.15, 0x5a3b26); BX(x0 + 0.2, x1 - 0.2, Y + 0.7, Y + 0.75, zw + 0.1, zw + 1.05, 0xfff3dc, 'glow');
+    floorQuad('lGlowF', x0, zw, x1, zw + 1.9, Y + 0.02, null, 0xfff3dc);
+    for (let x = x0 + 0.3; x < x1 - 1; x += 2.05) { BX(x, x + 1.9, Y + 0.8, Y + 1.95, zw + 1.15, zw + 1.18, 0x6b4630); BX(x + 0.55, x + 1.35, Y + 1.6, Y + 1.7, zw + 1.18, zw + 1.24, 0x7a7d80); }
+    BX(x0 - 0.1, x1 + 0.1, Y + 2.0, Y + 2.22, zw, zw + 1.35, 0xf3f2ee); BX(x0, x1, Y + 2.22, Y + 3.1, zw, zw + 0.06, 0xb9b4ad);
+    quad('gMirror', 48, Y + 4.4, zw + 0.08, 0, 1, 15.6, 2.4, null); BX(x0, x1, Y + 3.15, Y + 3.22, zw, zw + 0.14, 0xfff3dc, 'glow'); BX(x0, x1, Y + 5.6, Y + 5.66, zw, zw + 0.14, 0xfff3dc, 'glow');
+    for (const x of [42, 46, 50, 54]) { BX(x - 0.1, x + 0.1, Y + 2.22, Y + 2.75, zw + 0.15, zw + 0.3, 0xd9dde3); BX(x - 0.06, x + 0.06, Y + 2.62, Y + 2.7, zw + 0.3, zw + 0.62, 0xd9dde3); BX(x - 0.5, x + 0.5, Y + 2.21, Y + 2.225, zw + 0.45, zw + 1.0, 0xe9e8e4); }
+    for (const x of [44, 52]) { BX(x - 0.5, x + 0.5, Y + 2.22, Y + 2.3, zw + 0.3, zw + 0.9, 0x6a6b6d); BX(x - 0.35, x + 0.05, Y + 2.3, Y + 2.5, zw + 0.4, zw + 0.8, 0x8a7a68); bottle(x + 0.25, zw + 0.5, Y + 2.3, 0xeeede8, 0.42); bottle(x + 0.42, zw + 0.72, Y + 2.3, 0xeeede8, 0.42); }
+    { const g = new THREE.CylinderGeometry(0.32, 0.32, 0.06, 16); g.rotateX(Math.PI / 2); g.translate(55.1, Y + 1.35, zw + 1.18); bag('gym', colorize(g, 0x0d0d0f)); }
+    VOL(x0 - 0.1, x1 + 0.1, zw, zw + 1.35, Y, Y + 2.22); radarAdd(x0, x1, zw, zw + 1.35, Y);
+    // 横の壁:ロッカーと全身の鏡、白いソファ
+    locker(39.15, 40.4, -19.5, -12.5, 4.8, [[1, 0]]);
+    mirrorZ(56.85, -19.5, -13.5, Y + 0.3, Y + 5.2, -1); BX(56.5, 56.85, Y + 5.2, Y + 5.3, -19.5, -13.5, 0xfff3dc, 'glow');
+    pebble(45.5, -17.6, Y, false); pebble(50.5, -17.6, Y, false); planterBox(54.8, -12.6, Y, 0.7);
+    // ドライヤーの棚
+    BX(53, 56.2, Y + 2.0, Y + 2.12, -18.6, -17.6, WAL); BX(53.4, 53.8, Y + 2.12, Y + 2.5, -18.3, -17.9, 0xeeede8); BX(55, 55.4, Y + 2.12, Y + 2.5, -18.3, -17.9, 0xeeede8); VOL(53, 56.2, -18.6, -17.6, Y, Y + 2.12);
+  }
+  // --- トイレ(東):1つずつ区切った個室(壁かけの便器、木の扉) ---
+  for (let k = 0; k <= 3; k++) { const x = 57.2 + k * 4.95; BX(x - 0.1, x + 0.1, Y, RC, -22, -16.5, 0x4d4f53); VOL(x - 0.1, x + 0.1, -22, -16.5, Y, RC); }
+  quad('lDTileW', 64.6, Y + RC / 2, -21.78, 0, 1, 14.8, RC - Y, [0, 0, 14.8 / 2.6, (RC - Y) / 2.6]);
+  for (let k = 0; k < 3; k++) {
+    const x0 = 57.3 + k * 4.95, x1 = x0 + 4.75, cx = (x0 + x1) / 2;
+    BX(x0, x0 + 0.6, Y, RC, -16.6, -16.4, 0x4d4f53); BX(x0 + 2.8, x1, Y, RC, -16.6, -16.4, 0x4d4f53); BX(x0 + 0.6, x0 + 2.8, Y + 4.6, RC, -16.6, -16.4, 0x4d4f53);
+    VOL(x0, x0 + 0.6, -16.65, -16.35, Y, RC); VOL(x0 + 2.8, x1, -16.65, -16.35, Y, RC); VOL(x0 + 0.6, x0 + 2.8, -16.65, -16.35, Y + 4.6, RC);
+    box('gym', 2.2, 4.4, 0.1, x0 + 2.42, Y + 2.25, -17.53, 0x5a3b26, 1.92);   // 開いた木の扉
+    BX(cx - 0.55, cx + 0.55, Y + 1.0, Y + 1.5, -21.9, -21.0, 0xf6f6f4); { const g = new THREE.SphereGeometry(0.55, 12, 8); g.scale(1, 0.55, 1.3); g.translate(cx, Y + 1.25, -20.7); bag('gym', colorize(g, 0xf6f6f4)); }
+    BX(cx - 0.52, cx + 0.52, Y + 1.5, Y + 1.56, -21.5, -20.0, 0xe9e9e6); BX(cx - 0.3, cx + 0.3, Y + 2.4, Y + 2.85, -21.95, -21.88, 0xd9dde3);
+    BX(x1 - 0.15, x1 - 0.1, Y + 1.6, Y + 1.9, -19.4, -19.0, STEEL); cyl('gym', 0.16, 0.16, 0.3, x1 - 0.3, Y + 1.7, -19.2, 0xffffff, 10);
+    VOL(cx - 0.55, cx + 0.55, -22, -20.0, Y, Y + 1.56);
+    cyl('glow', 0.22, 0.22, 0.02, cx, RC - 0.02, -19.5, 0xfff3dc, 10);
+  }
+  sinkRow('z', 72.2, -16.0, -11.6, Y, 2, -1);
+  planterBox(58.5, -12.4, Y, 0.7);
+  L_SECRET.push({ x: 48, z: -13, y: Y, type: 'water', t: 5 });
   // ----- 中央:階段とエレベーター -----
   stairs(L_SA1); stairs(L_SA2);
   lSign('B2 ↓', 2.4, (L_SA1.x0 + L_SA1.x1) / 2, Y + 3.0, L_SA1.zt + 0.4, 0, 1); lSign('B2 ↓', 2.4, (L_SA2.x0 + L_SA2.x1) / 2, Y + 3.0, L_SA2.zt + 0.4, 0, 1);
   for (const x of [L_SA1.x0 + 2.25, L_SA2.x0 + 2.25]) BX(x - 0.03, x + 0.03, Y + 3.3, LC1, L_SA1.zt + 0.37, L_SA1.zt + 0.43, 0x111111);
-  quad('lLed', 48, 5.6, 0.28, 0, 1, 32, 8, null);   // 北の壁の大きな光の壁
   for (const x of [38, 52]) { BX(x, x + 4, Y, Y + 0.9, 32, 33.2, 0x2a2b2e); BX(x, x + 4, Y + 0.9, Y + 1.0, 32, 33.2, L_OAK); VOL(x, x + 4, 32, 33.2, Y, Y + 1.0); }
   BX(67.5, 68.7, Y, Y + 2.6, 30, 31.2, 0xd9dde3); BX(67.6, 68.6, Y + 2.0, Y + 2.5, 29.95, 30.0, 0x5fa8ff, 'glow'); VOL(67.5, 68.7, 30, 31.2, Y, Y + 2.6);   // ウォーターサーバー
   for (let z = 4; z < 34; z += 7) lLine(28, 68, z, LC1 - 0.6);
@@ -561,12 +803,22 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
   lSeat(3, 27, Y3); lSeat(6, 27, Y3);
   // スタッフの機械室(西)。荷物用リフトの乗り場
   wallX(32, 0, 12, Y3, LC3, [], 0.35, 0x2a2b2e); wallX(48, 0, 12, Y3, LC3, [], 0.35, 0x2a2b2e); wallZ(12, 32, 48, Y3, LC3, [[44, 47, 3.6]], 0.35, 0x2a2b2e);
-  floorT('lConc', 0.25, 32, 12, 48, Y3 + 0.013, 3); lSign('MACHINE ROOM', 3.2, 12.2, Y3 + 4.6, 45.5, 1, 0); lSign('STAFF ONLY', 2.2, 12.2, Y3 + 3.8, 42.5, 1, 0);
-  for (const [x0, x1, z0, z1, h] of [[0.5, 4.5, 43.5, 47.5, 3.5], [8.5, 11.5, 33, 36.5, 4.2], [8.5, 11.5, 38, 41, 2.6]]) { BX(x0, x1, Y3, Y3 + h, z0, z1, 0x5a5f68); VOL(x0, x1, z0, z1, Y3, Y3 + h); radarAdd(x0, x1, z0, z1, Y3); }
-  for (const y of [Y3 + 6.5, Y3 + 7.3]) BX(0.3, 11.7, y, y + 0.3, 47.2, 47.6, 0x50535a);
-  BX(8.6, 8.8, Y3 + 1.4, Y3 + 2.4, 41.4, 42.4, 0x111114); BX(8.62, 8.82, Y3 + 1.9, Y3 + 2.1, 41.6, 41.8, 0x9dffb0, 'glow');
+  // スタッフの控え室・用具室(前の機械室)。荷物用リフトはここから地下1階の売店の裏へ
+  floorT('lWal', 0.25, 32, 12, 48, Y3 + 0.013, 4); lSign('STAFF ROOM', 3.2, 12.2, Y3 + 4.6, 45.5, 1, 0); lSign('STAFF ONLY', 2.2, 12.2, Y3 + 3.8, 42.0, 1, 0);
+  lDoor('x', 12, 44, 47, Y3, 3.6, 0x3a3c41, -1);
+  // 用具の棚(予備のプレート・ダンベル・ケトルベル)
+  shelfUnit(6.6, 11.6, 32.3, 33.6, Y3, [0.7, 1.9, 3.1]); lSign('EQUIPMENT', 2.6, 9.1, Y3 + 5.0, 33.65, 0, 1);
+  for (let x = 7.0; x < 11.4; x += 0.55) { const g = new THREE.CylinderGeometry(0.48, 0.48, 0.12, 14); g.rotateX(Math.PI / 2); g.translate(x, Y3 + 1.25, 32.95); bag('gym', colorize(g, 0x111214)); }
+  for (let x = 7.0; x < 11.4; x += 0.7) { rodW([x - 0.2, Y3 + 2.1, 32.95], [x + 0.2, Y3 + 2.1, 32.95], 0.05, STEEL); cyl('gym', 0.14, 0.14, 0.18, x - 0.25, Y3 + 2.1, 32.95, 0x111214, 8); cyl('gym', 0.14, 0.14, 0.18, x + 0.25, Y3 + 2.1, 32.95, 0x111214, 8); }
+  for (let x = 7.0; x < 11.4; x += 0.9) cyl('gym', 0.3, 0.3, 0.5, x, Y3 + 3.4, 32.95, 0x151517, 10);
+  for (let x = 1.2; x < 5.8; x += 1.1) { cyl('gym', 0.38, 0.38, 0.6, x, Y3 + 0.4, 33.2, 0x151517, 10); rodW([x - 0.22, Y3 + 0.78, 33.2], [x + 0.22, Y3 + 0.78, 33.2], 0.06, 0x151517); }
+  VOL(0.6, 6.2, 32.6, 33.8, Y3, Y3 + 0.9);
+  // 控え室:テーブルといす、スタッフのロッカー
+  roundTable(3.2, 45.2, Y3, 1.0); lStool(1.6, 45.2, Y3); lStool(4.8, 45.2, Y3);
+  BX(6.4, 11.4, Y3, Y3 + 4.6, 47.0, 47.75, 0x2b2c2f); quad('lLockG', 8.9, Y3 + 2.3, 46.99, 0, -1, 5.0, 4.6, [0, 0, 5 / 2.4, 4.6 / 2.4]); VOL(6.4, 11.4, 47.0, 47.75, Y3, Y3 + 4.6); radarAdd(6.4, 11.4, 47.0, 47.75, Y3);
+  BX(0.4, 1.6, Y3, Y3 + 2.6, 46.3, 47.6, 0xd9dde3); BX(0.5, 1.5, Y3 + 2.0, Y3 + 2.4, 46.25, 46.3, 0x5fa8ff, 'glow'); VOL(0.4, 1.6, 46.3, 47.6, Y3, Y3 + 2.6);
   lLine(1, 11, 40, LC3 - 0.6);
-  L_SECRET.push({ x: 7.5, z: 46, y: Y3, type: 'tequila', t: 3 });
+  L_SECRET.push({ x: 9, z: 41.5, y: Y3, type: 'tequila', t: 3 });
   // 給水(東)
   BX(93.5, 94.7, Y3, Y3 + 2.6, 36, 37.2, 0xd9dde3); BX(93.45, 93.5, Y3 + 2.0, Y3 + 2.5, 36.1, 37.1, 0x5fa8ff, 'glow'); VOL(93.5, 94.7, 36, 37.2, Y3, Y3 + 2.6); lSign('WATER', 2.0, 93.4, Y3 + 4.0, 38.5, -1, 0);
   dualPulley(90.5, 20, Y3, -Math.PI / 2); dualPulley(90.5, 46, Y3, -Math.PI / 2);
@@ -577,7 +829,7 @@ function slideLeaf(x0, x1, z, y0, h, col = 0xb8bec7) { const g = new THREE.BoxGe
 // ----- 休憩所(3秒休憩して疲労0%) -----
 L_HOTELS.push(
   { name: 'スムージーバー', zx: LX + 20, zz: 48.3, zy: LY1, sign: { x: LX + 18, y: 3.2, z: 40.55, ry: 0 } },
-  { name: 'パウダールーム', zx: LX + 19.5, zz: 13.4, zy: LY1, sign: { x: LX + 20, y: 3.0, z: 17.3, ry: Math.PI } },
+  { name: 'パウダールーム', zx: LX + 48, zz: -14.2, zy: LY1, sign: { x: LX + 48, y: 3.0, z: -11.2, ry: Math.PI } },
   { name: 'ストレッチエリア', zx: LX + 10, zz: 26.5, zy: LY2, sign: { x: LX + 0.45, y: LY2 + 3.2, z: 26.5, ry: Math.PI / 2 } },
   { name: 'ウォーターサーバー', zx: LX + 91.5, zz: 36.6, zy: LY3, sign: { x: LX + 93.4, y: LY3 + 3.0, z: 36.6, ry: -Math.PI / 2 } },
 );
@@ -597,13 +849,16 @@ flushBag('glow', new THREE.MeshBasicMaterial({ vertexColors: true }));
 flushBag('glassWall', new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false }));
 {
   const qm = (map, extra = {}) => toon(0xffffff, { map, vertexColors: true, ...extra });
-  flushQuads('lConc', qm(L_CONC_T)); flushQuads('lRub', qm(L_RUB_T)); flushQuads('lStone', qm(L_STONE_T)); flushQuads('lOak', qm(L_OAK_T)); flushQuads('lMetal', qm(L_METAL_T));
+  flushQuads('lConc', qm(L_CONC_T)); flushQuads('lWal', qm(L_WAL_T)); flushQuads('lCarp', qm(L_CARP_T)); flushQuads('lDTile', qm(L_DTILE_T)); flushQuads('lDTileW', qm(L_DTILE_T, { polygonOffset: true, polygonOffsetFactor: -1 })); flushQuads('lPanel', qm(L_PANEL_T, { polygonOffset: true, polygonOffsetFactor: -1 })); flushQuads('lRub', qm(L_RUB_T)); flushQuads('lStone', qm(L_STONE_T)); flushQuads('lOak', qm(L_OAK_T)); flushQuads('lMetal', qm(L_METAL_T));
   flushQuads('gTile', qm(TILE_T)); flushQuads('gTileW', qm(TILEW_T)); flushQuads('gSlate', qm(SLATE_T)); flushQuads('gTurf', qm(TURF_T));
   flushQuads('lCeil', new THREE.MeshBasicMaterial({ map: CEIL_T, side: THREE.DoubleSide }));
   flushQuads('lWall', qm(L_WALL_T, { polygonOffset: true, polygonOffsetFactor: -1 }));
   flushQuads('gMirror', new THREE.MeshBasicMaterial({ map: MIRROR_T, polygonOffset: true, polygonOffsetFactor: -1 }));
   flushQuads('lMirrorS', new THREE.MeshBasicMaterial({ map: MIRROR_T, polygonOffset: true, polygonOffsetFactor: -1 }));
   flushQuads('lLocker', new THREE.MeshBasicMaterial({ map: repT(canvasTex(256, 256, (g) => { g.fillStyle = '#1a1b1e'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const x = i * 64, y = j * 128; g.fillStyle = '#2c2e33'; g.fillRect(x + 3, y + 3, 58, 122); g.fillStyle = '#c9cfd8'; g.fillRect(x + 50, y + 54, 3, 18); g.fillStyle = '#e9eaec'; g.fillRect(x + 8, y + 10, 14, 6); } })), polygonOffset: true, polygonOffsetFactor: -1 }));
+  flushQuads('lLockG', new THREE.MeshBasicMaterial({ map: L_LOCKG_T, polygonOffset: true, polygonOffsetFactor: -2 }));
+  flushQuads('lGlogo', new THREE.MeshBasicMaterial({ map: L_GLOGO_T, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+  flushQuads('lGlowF', new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false }));
   flushQuads('gStack', new THREE.MeshBasicMaterial({ map: L_STACK_T }));
   flushQuads('lScreen', new THREE.MeshBasicMaterial({ map: L_SCREEN_T })); flushQuads('gScreen', new THREE.MeshBasicMaterial({ map: L_SCREEN_T }));
   flushQuads('lMenu', new THREE.MeshBasicMaterial({ map: L_MENU_T, polygonOffset: true, polygonOffsetFactor: -2 }));
@@ -632,8 +887,9 @@ flushBag('glassWall', new THREE.MeshBasicMaterial({ vertexColors: true, transpar
   const floors = [[], [], []], step = 2.6;
   for (const [fi, y] of [[0, LY1], [1, LY2], [2, LY3]]) {
     const G2 = new Map();
-    for (let i = 0; i * step <= LW; i++) for (let j = 0; j * step <= LD; j++) {
-      const x = 1.0 + i * step, z = 1.0 + j * step;
+    for (let i = 0; i * step <= LW; i++) for (let j = 0; j * step <= LD + 22; j++) {
+      const x = 1.0 + i * step, z = -20.8 + j * step;
+      if (z < 0.3 && (fi > 0 || x < 24.5 || x > 71.5)) continue;
       if (x > LW - 0.8 || z > LD - 0.8 || !clearAt(x, z, y)) continue;
       const n = mk(x, z, y); G2.set(i + ',' + j, n); floors[fi].push(n);
     }
@@ -641,7 +897,7 @@ flushBag('glassWall', new THREE.MeshBasicMaterial({ vertexColors: true, transpar
   }
   const near = (list, p, maxD = 5) => list.filter((n) => n !== p && Math.hypot(n.lx - p.lx, n.z - p.z) < maxD && clearSeg(p, n)).sort((a, b) => Math.hypot(a.lx - p.lx, a.z - p.z) - Math.hypot(b.lx - p.lx, b.z - p.z)).slice(0, 3);
   for (let i = L_T0; i < TRAINS.length; i++) { const t = TRAINS[i], lx = t.zx - LX; if (!clearAt(lx, t.zz, t.zy)) continue; const fi = lFl(t.zy + 0.5); const n = mk(lx, t.zz, t.zy); const ms = near(floors[fi], n, 4.5); floors[fi].push(n); for (const m of ms) link(n, m); }
-  const doors = [[70, 54, 'z'], [34, 42.3, 'x'], [62, 42.3, 'x'], [29, 36, 'z'], [77, 36, 'z'], [8, 38.3, 'x'], [26, 26.2, 'x'], [5.5, 17, 'z'], [20, 17, 'z'], [21.5, 8, 'z'],
+  const doors = [[34, 42.3, 'x'], [62, 42.3, 'x'], [18, 54, 'z'], [70, 54, 'z'], [77, 36, 'z'], [8, 38.3, 'x'], [26, 26.2, 'x'], [20, 18, 'z'], [48, 0, 'z'], [29.8, -11, 'z'], [48, -11, 'z'], [66.2, -11, 'z'],
     [93, 48, 'x', LY1, 1.3], [84, 7.8, 'x', LY2], [12, 45.5, 'x', LY3]];
   for (const [x, z, ax, y = LY1, o = 1.4] of doors) {
     const a = ax === 'z' ? [x, z - o] : [x - o, z], b = ax === 'z' ? [x, z + o] : [x + o, z];
@@ -693,6 +949,21 @@ function updateLyft(dt, t, ev) {
   // 荷物用リフト
   const fr = lFrtAt(t); L_F.y = fr.y; L_F.plat.position.y = fr.y;
   for (const fy of [LY1, LY3]) { const o = fr.at === fy ? clamp(Math.min(fr.d - 0.4, 6.4 - fr.d) / 0.5, 0, 1) : 0; L_F.open[fy] = o; L_F['gate' + fy].position.z = (L_FRT.z0 + L_FRT.z1) / 2 + o * 4.6; L_F['gate' + fy].visible = o < 0.98; }
+  // スタッフ用の扉:近くに人がいるとすべって開く
+  for (const D of L_DOORS) {
+    let near = false;
+    if (play) for (const f of G.fighters) { if (!f.alive || f.hidden || Math.abs(f.pos.y - D.y) > 1.5) continue; const lx = f.pos.x - LX, m = (D.a0 + D.a1) / 2; if (D.axis === 'x' ? Math.abs(lx - D.c) < 1.6 && Math.abs(f.pos.z - m) < (D.a1 - D.a0) / 2 + 0.6 : Math.abs(f.pos.z - D.c) < 1.6 && Math.abs(lx - m) < (D.a1 - D.a0) / 2 + 0.6) near = true; }
+    D.hold = near ? 1.2 : (D.hold || 0) - dt; D.k = clamp(D.k + (D.hold > 0 ? 1 : -1) * dt * 3, 0, 1);
+    const off = D.dir * D.k * (D.a1 - D.a0 - 0.1); if (D.axis === 'x') D.m.position.z = D.base + off; else D.m.position.x = D.base + off;
+  }
+  // 売店・ショップの自動ドア:近く(内側・外側)に人がいると開く
+  for (const D of L_ADOORS) {
+    let near = false;
+    if (play) for (const f of G.fighters) { if (!f.alive || f.hidden || Math.abs(f.pos.y - D.y) > 1.5) continue; if (Math.abs(f.pos.x - LX - D.m) < 2.6 && Math.abs(f.pos.z - D.z) < 2.6) near = true; }
+    D.hold = near ? 1.0 : D.hold - dt; D.k = clamp(D.k + (D.hold > 0 ? 1 : -1) * dt * 2.5, 0, 1);
+    const o = D.k * ((D.x1 - D.x0) / 2 - 0.15); D.l.position.x = D.lx - o; D.r.position.x = D.rx + o;
+    D.lamp.material.color.set(D.k > 0 ? 0x5cff8a : 0xff4a3a);
+  }
   // シャッター
   L_SHUT.t = Math.max(0, L_SHUT.t - dt); L_SHUT.k = clamp(L_SHUT.k + (L_SHUT.t > 0 ? 1 : -1) * dt * 0.9, 0, 1);
   L_SHUT.m.scale.y = (4.6 - L_SHUT.k * 4.3) / 4.6; L_SHUT.m.position.y = LY2 + (L_SHUT.k * 4.3 + 4.6) / 2;
@@ -732,7 +1003,7 @@ function lyftOnFx(ev) {
 }
 const LYFT_STAGE = {
   name: 'ホワイトジム', sub: '地下1階〜3階のおしゃれジム',
-  bound: { x0: LX - 1, x1: LX + LW + 1, z0: -1, z1: LD + 1 },
+  bound: { x0: LX - 1, x1: LX + LW + 1, z0: -22.5, z1: LD + 1 },
   spawns: L_SPAWNS,
   events: ['happy', 'champ', 'king', 'tequila', 'full', 'night', 'protein', 'pump'],
   tequila: { x: LX + 48, z: 40, y: LY1 },
@@ -740,10 +1011,15 @@ const LYFT_STAGE = {
   roadPoint: () => lyftPoint(),
   lobbyPoint: () => lyftPoint('lobby'),
   special: () => L_LIVE.filter((_, i) => i % 5 === 0),
-  R: { r: L2R, fl: lFl, ox: LX, w: LW, h: LD, names: ['B1', 'B2', 'B3'] },
+  R: { r: L2R, fl: lFl, ox: LX, z0: -22.5, w: LW, h: LD, names: ['B1', 'B2', 'B3'] },
   floorName: (p) => {
     const lx = p.x - LX, f = lFl(p.y);
-    if (f === 0) return p.z > 54 ? '地下1階 ビルの通路' : lx < 34 && p.z > 36 ? '地下1階 スムージーバー' : lx > 62 && p.z > 36 && lx < 93 ? '地下1階 ショップ' : lx > 93 ? '地下1階 ???' : lx > 70 && p.z < 36 ? '地下1階 有酸素' : '地下1階';
+    if (f === 0 && p.z < 0) return p.z > -11 ? '地下1階 ロッカールーム' : lx < 39 ? '地下1階 シャワールーム' : lx > 57 ? '地下1階 トイレ' : '地下1階 パウダールーム';
+    if (f === 0 && p.z < 13 && lx > 26 && lx < 70) return '地下1階 ラウンジ';
+    if (f === 0 && lx < 26 && p.z < 36) return '地下1階 パーソナルスタジオ';
+    if (f === 0 && lx < 8 && p.z > 36 && p.z < 46) return '地下1階 スタッフスペース(売店の裏)';
+    if (f === 2 && lx < 12 && p.z > 32 && p.z < 48) return '地下3階 スタッフ控え室・用具室';
+    if (f === 0) return p.z > 54 ? '地下1階 ビルの通路' : lx < 34 && p.z > 36 ? '地下1階 売店(スムージーバー)' : lx > 62 && p.z > 36 && lx < 93 ? '地下1階 ショップ' : lx > 93 ? '地下1階 ???' : lx > 70 && p.z < 36 ? '地下1階 有酸素' : '地下1階';
     if (f === 1) return lx < 20 && p.z < 14 ? '地下2階 ショールーム' : lx > 84 && p.z < 15 ? '地下2階 在庫倉庫' : '地下2階 マシン';
     return lx < 12 && p.z > 32 && p.z < 48 ? '地下3階 機械室' : p.z > 53 ? '地下3階 ファンクショナル' : '地下3階 フリーウエイト';
   },
