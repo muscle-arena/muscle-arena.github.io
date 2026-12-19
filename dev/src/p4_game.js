@@ -250,6 +250,7 @@ const STAGES = {
   },
   lyft: LYFT_STAGE,
   oct: OCT_STAGE,
+  beach: BEACH_STAGE,
 };
 const STAGE_IDS = Object.keys(STAGES);
 let STAGE = STAGES.gym;
